@@ -3,66 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anuradha Verma</title>
-<meta name="description" content="Anuradha Verma builds retrieval systems and LLM applications.">
+<title>Anuradha Verma — retrieval systems and LLM applications</title>
+<meta name="description" content="Anuradha Verma builds retrieval systems and language-model applications. Final-year computer science, open to AI/ML roles from June 2027.">
+<meta property="og:title" content="Anuradha Verma">
+<meta property="og:description" content="Builds retrieval systems and language-model applications.">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ---------------------------------------------------------------
-   THEME
-   Two palettes live here. Everything else in the file refers to
-   these names only, never to a raw hex. That is why the lamp can
-   repaint the entire scene by flipping one attribute on <html>.
+   THEME — everything refers to these names, never to a raw hex.
+   That is why the lamp can repaint the whole site by flipping one
+   attribute on <html>.
    --------------------------------------------------------------- */
 :root{
-  --paper:#EFE4CC;   /* the desk surface */
-  --page:#F8F2E2;    /* paper that catches the light */
-  --ink:#2E2823;     /* the darkest line */
-  --ink-soft:#6B5F4A;/* secondary text, faint rules */
-  --line:#C9B894;    /* object outlines */
-  --accent:#8C5A2B;  /* sienna, for emphasis */
-  --brass:#B07D2B;   /* the lamp, the cursor */
-  --seal:#9A3B2E;    /* sealing wax */
-  --focus:#8C5A2B;
-  --pot:#241F1A;     /* the ink in the well: dark in BOTH themes */
+  --paper:#EFE4CC; --page:#F8F2E2; --ink:#2E2823; --ink-soft:#6B5F4A;
+  --line:#C9B894;  --accent:#8C5A2B; --brass:#B07D2B; --seal:#9A3B2E;
+  --focus:#8C5A2B; --pot:#241F1A;
 }
 html[data-theme="ink"]{
-  --paper:#15120E;
-  --page:#1E1A14;
-  --ink:#E8DCC8;
-  --ink-soft:#A1927A;
-  --line:#3A3227;
-  --accent:#C9922E;
-  --brass:#C9922E;
-  --seal:#8A3328;
-  --focus:#C9922E;
-  --pot:#070605;
+  --paper:#15120E; --page:#1E1A14; --ink:#E8DCC8; --ink-soft:#A1927A;
+  --line:#3A3227;  --accent:#C9922E; --brass:#C9922E; --seal:#8A3328;
+  --focus:#C9922E; --pot:#070605;
 }
 
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;height:100%}
+html{scroll-behavior:smooth}
 body{
-  background:var(--paper);
-  color:var(--ink);
+  margin:0; background:var(--paper); color:var(--ink);
   font-family:"EB Garamond",Georgia,serif;
-  overflow:hidden;              /* chunk 1 is one screen; chunk 2 adds the scroll page */
   transition:background .6s ease;
 }
-
-/* The custom cursor only makes sense with a pointer. On touch we
-   leave the system cursor alone and never hide anything. */
-body.has-pointer{cursor:none}
-body.has-pointer a,body.has-pointer button,body.has-pointer .obj{cursor:none}
-
-#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
+body.has-pointer,body.has-pointer a,body.has-pointer button,body.has-pointer .obj{cursor:none}
 
 /* ---------------------------------------------------------------
-   OBJECTS
-   Each clickable thing on the desk is a <g class="obj">. The .halo
-   behind it fades in on hover or keyboard focus so there is always
-   a visible affordance, mouse or not.
+   THE HERO
+   #hero is six screens tall. #scene sticks to the top of it, so it
+   stays on screen for the whole six while the page scrolls past —
+   and that scroll distance is what drives the camera.
    --------------------------------------------------------------- */
+#hero{position:relative}
+#scene{position:sticky; top:0; width:100%; height:100vh; height:100svh; display:block}
+
 .obj{outline:none}
 .halo{opacity:0;transition:opacity .35s ease}
 .obj:hover .halo,.obj:focus-visible .halo{opacity:.16}
@@ -71,13 +54,8 @@ body.has-pointer a,body.has-pointer button,body.has-pointer .obj{cursor:none}
 
 .ln{fill:none;stroke:var(--line);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ln-ink{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.f-page{fill:var(--page)}
-.f-paper{fill:var(--paper)}
-.f-ink{fill:var(--ink)}
-.f-pot{fill:var(--pot)}
-.f-brass{fill:var(--brass)}
-.f-seal{fill:var(--seal)}
-.f-accent{fill:var(--accent)}
+.f-page{fill:var(--page)} .f-paper{fill:var(--paper)} .f-ink{fill:var(--ink)}
+.f-pot{fill:var(--pot)} .f-brass{fill:var(--brass)} .f-seal{fill:var(--seal)} .f-accent{fill:var(--accent)}
 .rule{stroke:var(--line);stroke-width:1.2;opacity:.65}
 
 .t-title{font-family:"EB Garamond",serif;font-size:34px;font-style:italic;fill:var(--ink)}
@@ -86,64 +64,91 @@ body.has-pointer a,body.has-pointer button,body.has-pointer .obj{cursor:none}
 .t-small{font-family:"JetBrains Mono",monospace;font-size:11px;fill:var(--ink-soft)}
 .t-chapter{font-family:"EB Garamond",serif;font-size:16px;font-style:italic;fill:var(--ink-soft)}
 
-/* ---------------------------------------------------------------
-   CURSOR
-   Three parts: a nib that tracks the mouse exactly, a ring that
-   lags behind it, and ink drops that dry out. The lag is what
-   makes it feel like a physical object rather than a sprite.
-   --------------------------------------------------------------- */
-#nib,#ring{position:fixed;top:0;left:0;pointer-events:none;border-radius:50%;z-index:50;opacity:0;transition:opacity .25s}
-#nib{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--brass);transform:translate(-80px,-80px)}
-#ring{width:30px;height:30px;margin:-15px 0 0 -15px;border:1.5px solid var(--brass);transform:translate(-80px,-80px);
-      transition:width .22s ease,height .22s ease,margin .22s ease,opacity .25s}
+/* cursor */
+#nib,#ring{position:fixed;top:0;left:0;pointer-events:none;border-radius:50%;z-index:60;opacity:0;
+  transform:translate(-80px,-80px);transition:opacity .25s}
+#nib{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--brass)}
+#ring{width:30px;height:30px;margin:-15px 0 0 -15px;border:1.5px solid var(--brass);
+  transition:width .22s ease,height .22s ease,margin .22s ease,opacity .25s}
 #ring.wide{width:52px;height:52px;margin:-26px 0 0 -26px}
 .drop{position:fixed;top:0;left:0;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;
-      background:var(--brass);pointer-events:none;z-index:49;opacity:.4;
-      transition:opacity .7s linear,transform .7s ease-out}
+  background:var(--brass);pointer-events:none;z-index:59;opacity:.4;
+  transition:opacity .7s linear,transform .7s ease-out}
 
-/* ---------------------------------------------------------------
-   NAVIGATION
-   A real <nav> of real <button>s. It is the keyboard path, the
-   touch path, and the escape hatch for anyone who does not realise
-   the desk is clickable. Never make a spatial site the only way in.
-   --------------------------------------------------------------- */
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:8px;
-     justify-content:center;flex-wrap:wrap;padding:14px 16px}
-#nav button{
-  font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.02em;
-  color:var(--ink-soft);background:transparent;border:1px solid var(--line);
-  border-radius:3px;padding:7px 13px;transition:color .25s,border-color .25s;
-}
-#nav button:hover,#nav button:focus-visible{color:var(--accent);border-color:var(--accent)}
-#nav button[aria-current="true"]{color:var(--accent);border-color:var(--accent)}
+/* nav */
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:6px;
+  justify-content:center;flex-wrap:wrap;padding:12px 10px;
+  background:var(--paper);border-top:1px solid var(--line);transition:background .6s ease}
+#nav button{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-soft);
+  background:transparent;border:1px solid var(--line);border-radius:3px;padding:6px 11px;
+  transition:color .25s,border-color .25s}
+#nav button:hover,#nav button:focus-visible,#nav button[aria-current="true"]{color:var(--accent);border-color:var(--accent)}
 #nav button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
-#hint{position:fixed;top:18px;left:0;right:0;text-align:center;z-index:40;
-      font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-soft);
-      opacity:0;transition:opacity 1s ease;pointer-events:none}
-#hint.show{opacity:.75}
+#scrollcue{position:fixed;left:0;right:0;bottom:62px;text-align:center;z-index:39;pointer-events:none;
+  font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-soft);
+  opacity:0;transition:opacity .8s ease}
+#scrollcue.show{opacity:.7}
+
+/* ---------------------------------------------------------------
+   THE READING PAGE
+   Everything the desk says, said plainly. This is what a visitor
+   who will not click pictures gets, and what a search engine reads.
+   --------------------------------------------------------------- */
+main{position:relative;z-index:10;background:var(--paper);border-top:1px solid var(--line);
+  padding:0 24px 120px;transition:background .6s ease}
+.wrap{max-width:720px;margin:0 auto}
+section{padding:68px 0;border-bottom:1px solid var(--line)}
+section:last-child{border-bottom:none}
+.marker{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-soft);
+  letter-spacing:.14em;text-transform:lowercase;margin:0 0 10px}
+h2{font-size:30px;font-weight:500;font-style:italic;margin:0 0 20px;color:var(--ink)}
+h3{font-size:21px;font-weight:500;margin:0 0 4px;color:var(--ink)}
+p{font-size:18px;line-height:1.75;color:var(--ink-soft);margin:0 0 16px}
+.lede{font-size:20px;color:var(--ink)}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.work{padding:22px 0;border-top:1px solid var(--line)}
+.work:first-of-type{border-top:none}
+.stack{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--ink-soft);margin:10px 0 0}
+.record{list-style:none;padding:0;margin:0}
+.record li{padding:13px 0;border-top:1px solid var(--line);font-size:17px;color:var(--ink-soft);line-height:1.6}
+.record li:first-child{border-top:none}
+.record b{font-weight:500;color:var(--ink)}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0;padding:0;list-style:none}
+.links a{font-family:"JetBrains Mono",monospace;font-size:12px;text-decoration:none;
+  border:1px solid var(--line);border-radius:3px;padding:9px 14px;display:inline-block;
+  transition:border-color .25s}
+.links a:hover{border-color:var(--accent)}
+.note{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--ink-soft);
+  border-left:2px solid var(--line);padding:4px 0 4px 14px;margin:18px 0 0;line-height:1.7}
+footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace;
+  font-size:11px;color:var(--ink-soft)}
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
-         clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
-/* Anyone who has asked their system to reduce motion gets the same
-   site with the movement taken out. This is not optional politeness:
-   vestibular disorders make large camera moves genuinely unpleasant. */
+@media (max-width:699px){
+  #nav button[data-stop="desk"]{display:none}
+}
+@media (max-width:620px){
+  h2{font-size:25px} p{font-size:17px} .lede{font-size:18px}
+  section{padding:48px 0}
+  #nav button{font-size:10px;padding:5px 8px}
+}
 @media (prefers-reduced-motion:reduce){
-  #camera{transition:none !important}
+  html{scroll-behavior:auto}
   .drop{display:none}
 }
 </style>
 </head>
 <body>
 
-<h1 class="sr-only">Anuradha Verma — builds retrieval systems and LLM applications</h1>
+<h1 class="sr-only">Anuradha Verma — builds retrieval systems and language-model applications</h1>
 
-<svg id="scene" viewBox="0 0 1200 750" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<div id="hero">
+<svg id="scene" viewBox="0 0 1200 750" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
   <defs>
-    <!-- Engraving shading. A pattern of thin parallel lines is how
-         copperplate illustration shows shadow. Flat, cheap, and it
-         survives theme changes because it inherits currentColor. -->
     <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
       <line x1="0" y1="0" x2="0" y2="7" stroke="var(--line)" stroke-width="1" opacity=".5"/>
     </pattern>
@@ -152,25 +157,16 @@ body.has-pointer a,body.has-pointer button,body.has-pointer .obj{cursor:none}
       <circle cx="23" cy="25" r=".7" fill="var(--line)" opacity=".3"/>
       <circle cx="29" cy="5" r=".6" fill="var(--line)" opacity=".25"/>
     </pattern>
-    <clipPath id="clipL"><rect x="596" y="300" width="256" height="330" rx="4"/></clipPath>
   </defs>
 
-  <!-- ===========================================================
-       THE WORLD
-       Everything below lives at a fixed coordinate. Nothing in here
-       ever moves. Only #camera moves, and it carries all of it.
-       =========================================================== -->
+  <!-- THE WORLD. Nothing in here ever moves; only #camera does. -->
   <g id="camera">
-
-    <!-- desk surface, far larger than any view so edges never show -->
-    <rect x="-800" y="-600" width="3400" height="2600" fill="var(--paper)"/>
-    <rect x="-800" y="-600" width="3400" height="2600" fill="url(#speck)"/>
-
-    <!-- the pool of lamplight: flat ellipses, no gradient -->
+    <rect x="-2400" y="-2400" width="7000" height="7000" fill="var(--paper)"/>
+    <rect x="-2400" y="-2400" width="7000" height="7000" fill="url(#speck)"/>
     <ellipse cx="880" cy="560" rx="620" ry="440" fill="var(--page)" opacity=".50"/>
     <ellipse cx="860" cy="545" rx="420" ry="300" fill="var(--page)" opacity=".55"/>
 
-    <!-- ---------- THE LAMP : toggles the light ---------- -->
+    <!-- lamp -->
     <g class="obj" id="oLamp" tabindex="0" role="button" aria-label="The lamp. Switch between parchment and ink.">
       <circle class="halo f-brass" cx="300" cy="250" r="150"/>
       <rect class="focus-ring" x="176" y="128" width="248" height="268" rx="10"/>
@@ -184,7 +180,7 @@ body.has-pointer a,body.has-pointer button,body.has-pointer .obj{cursor:none}
       <text class="t-small" x="300" y="412" text-anchor="middle">the lamp</text>
     </g>
 
-    <!-- ---------- THE BOOK : who I am ---------- -->
+    <!-- book -->
     <g class="obj" id="oBook" tabindex="0" role="button" aria-label="The open book. About Anuradha.">
       <circle class="halo f-accent" cx="860" cy="470" r="250"/>
       <g transform="rotate(-1.6 860 470)">
@@ -195,8 +191,6 @@ body.has-pointer a,body.has-pointer button,body.has-pointer .obj{cursor:none}
         <rect class="ln" x="854" y="300" width="300" height="330" rx="4"/>
         <path class="ln" d="M846 300 Q856 465 846 630"/>
         <path class="ln" d="M854 300 Q844 465 854 630"/>
-
-        <!-- ruled left page -->
         <g class="rule">
           <line x1="582" y1="372" x2="822" y2="372"/><line x1="582" y1="402" x2="822" y2="402"/>
           <line x1="582" y1="432" x2="822" y2="432"/><line x1="582" y1="462" x2="822" y2="462"/>
@@ -204,8 +198,6 @@ body.has-pointer a,body.has-pointer button,body.has-pointer .obj{cursor:none}
           <line x1="582" y1="552" x2="822" y2="552"/><line x1="582" y1="582" x2="794" y2="582"/>
         </g>
         <text class="t-chapter" x="582" y="344">chapter i — the hand</text>
-
-        <!-- right page: the name sits here, written in chunk 2 -->
         <text class="t-title" x="880" y="378">Anuradha Verma</text>
         <text class="t-body" x="880" y="414">builds retrieval systems</text>
         <text class="t-body" x="880" y="440">and language-model applications</text>
@@ -216,7 +208,7 @@ body.has-pointer a,body.has-pointer button,body.has-pointer .obj{cursor:none}
       </g>
     </g>
 
-    <!-- ---------- THE CARDS : the works ---------- -->
+    <!-- cards -->
     <g class="obj" id="oCards" tabindex="0" role="button" aria-label="The index cards. Projects.">
       <circle class="halo f-accent" cx="290" cy="690" r="190"/>
       <rect class="focus-ring" x="128" y="572" width="330" height="236" rx="10"/>
@@ -240,7 +232,7 @@ body.has-pointer a,body.has-pointer button,body.has-pointer .obj{cursor:none}
       </g>
     </g>
 
-    <!-- ---------- THE INKWELL : where commands are written ---------- -->
+    <!-- inkwell -->
     <g class="obj" id="oInk" tabindex="0" role="button" aria-label="The inkwell. Ask a question about my work.">
       <circle class="halo f-accent" cx="1230" cy="600" r="200"/>
       <rect class="focus-ring" x="1086" y="356" width="300" height="320" rx="10"/>
@@ -256,28 +248,7 @@ body.has-pointer a,body.has-pointer button,body.has-pointer .obj{cursor:none}
       <text class="t-small" x="1222" y="700" text-anchor="middle">ask a question</text>
     </g>
 
-    <!-- ---------- THE LETTER : contact ---------- -->
-    <g class="obj" id="oSeal" tabindex="0" role="button" aria-label="The sealed letter. Contact and links.">
-      <circle class="halo f-accent" cx="1270" cy="230" r="160"/>
-      <rect class="focus-ring" x="1136" y="128" width="276" height="212" rx="10"/>
-      <g transform="rotate(6 1270 230)">
-        <rect class="f-page" x="1156" y="152" width="228" height="152" rx="3"/>
-        <rect class="ln" x="1156" y="152" width="228" height="152" rx="3"/>
-        <path class="ln" d="M1156 152 L1270 242 L1384 152"/>
-        <circle class="f-seal" cx="1270" cy="252" r="27"/>
-        <text class="t-chapter" x="1270" y="259" text-anchor="middle" fill="var(--page)" font-size="20">av</text>
-      </g>
-      <text class="t-small" x="1270" y="340" text-anchor="middle">letters</text>
-    </g>
-
-    <!-- ---------- THE LEDGER : trials and errors ----------
-         Added as the worked example of the four-step pattern:
-         1. draw it here, at a fixed world coordinate
-         2. add a VIEWS entry
-         3. add a nav button
-         4. add it to OBJECT_VIEW
-         This is where the retrieval evaluation will live in chunk 6,
-         so it is a placeholder with a job rather than decoration. -->
+    <!-- ledger -->
     <g class="obj" id="oLedger" tabindex="0" role="button" aria-label="The ledger. How well the search actually works.">
       <circle class="halo f-accent" cx="800" cy="810" r="178"/>
       <rect class="focus-ring" x="644" y="704" width="312" height="212" rx="10"/>
@@ -295,109 +266,263 @@ body.has-pointer a,body.has-pointer button,body.has-pointer .obj{cursor:none}
       </g>
     </g>
 
+    <!-- letter -->
+    <g class="obj" id="oSeal" tabindex="0" role="button" aria-label="The sealed letter. Contact and links.">
+      <circle class="halo f-accent" cx="1270" cy="230" r="160"/>
+      <rect class="focus-ring" x="1136" y="128" width="276" height="212" rx="10"/>
+      <g transform="rotate(6 1270 230)">
+        <rect class="f-page" x="1156" y="152" width="228" height="152" rx="3"/>
+        <rect class="ln" x="1156" y="152" width="228" height="152" rx="3"/>
+        <path class="ln" d="M1156 152 L1270 242 L1384 152"/>
+        <circle class="f-seal" cx="1270" cy="252" r="27"/>
+        <text class="t-chapter" x="1270" y="259" text-anchor="middle" fill="var(--page)" font-size="20">av</text>
+      </g>
+      <text class="t-small" x="1270" y="340" text-anchor="middle">letters</text>
+    </g>
   </g>
 </svg>
+</div>
 
-<p id="hint">move the lamp, open the book, read the cards</p>
+<p id="scrollcue">scroll, or pick a thing on the desk</p>
 
-<nav id="nav" aria-label="Sections of the desk">
-  <button data-view="desk" aria-current="true">the desk</button>
-  <button data-view="book">the book</button>
-  <button data-view="cards">the works</button>
-  <button data-view="ink">the inkwell</button>
-  <button data-view="letter">letters</button>
-  <button data-view="ledger">the ledger</button>
+<main>
+<div class="wrap">
+
+  <section id="about">
+    <p class="marker">chapter i — the hand</p>
+    <h2>Anuradha Verma</h2>
+    <p class="lede">I build retrieval systems and language-model applications — mostly in Python, mostly concerned with getting the right passage in front of the model before it says anything.</p>
+    <p>Final-year computer science at Chandigarh University, graduating June 2027. I have a campus offer in hand, and I am looking for AI/ML engineering work that goes deeper: retrieval, evaluation, and the unglamorous plumbing that decides whether an LLM application is useful or merely impressive.</p>
+    <p>Open to internships from January 2027 and full-time roles from June 2027.</p>
+  </section>
+
+  <section id="works">
+    <p class="marker">chapter ii — the works</p>
+    <h2>Things I have built</h2>
+
+    <div class="work">
+      <h3>DocTalk</h3>
+      <p>Ask questions of a long PDF and get an answer grounded in the document rather than invented. Handles 40-page documents and answers in a few seconds.</p>
+      <p class="stack">python · embeddings · vector search · llm</p>
+      <p><a href="https://github.com/anuradha1304/rag-bot">github.com/anuradha1304/rag-bot</a></p>
+    </div>
+
+    <div class="work">
+      <h3>Delivery Delay Diagnostic</h3>
+      <p>A diagnostic over roughly 100,000 orders from the Olist e-commerce dataset: SQL to find where delays concentrate, a language model to classify what customers said about them, and a Power BI dashboard to put the two side by side.</p>
+      <p class="stack">sql · python · llm classification · power bi</p>
+      <p><a href="https://github.com/anuradha1304/Delivery-Delay-Diagnostic">github.com/anuradha1304/Delivery-Delay-Diagnostic</a></p>
+    </div>
+
+    <div class="work">
+      <h3>drishti</h3>
+      <p>Face recognition with a liveness check, running entirely on-device with no network call. Built with a team during a hackathon.</p>
+      <p class="stack">react native · tensorflow lite · on-device inference</p>
+      <p><a href="https://github.com/anuradha1304/drishti">github.com/anuradha1304/drishti</a></p>
+    </div>
+  </section>
+
+  <section id="record">
+    <p class="marker">chapter iii — the record</p>
+    <h2>The record</h2>
+    <ul class="record">
+      <li><b>Merged contribution to Joplin</b> — pull request #14650, accepted into the open-source note-taking application. <a href="https://github.com/laurent22/joplin/pull/14650">Read the pull request</a></li>
+      <li><b>Oracle Cloud Infrastructure Generative AI Professional</b> — certified.</li>
+      <li><b>VisionX Ideathon</b> — first prize.</li>
+      <li><b>Google Developer Groups / GeeksforGeeks campus chapter</b> — Secretary.</li>
+      <li><b>Research internship, CSIR</b> — summer 2025.</li>
+    </ul>
+  </section>
+
+  <section id="ledger">
+    <p class="marker">chapter iv — the ledger</p>
+    <h2>Trials and errors</h2>
+    <p>Anyone can put a chatbot on a website. Far fewer can tell you how often it retrieves the right passage, or show you the questions it still gets wrong.</p>
+    <p>This page will hold the evaluation of the search on this site: a fixed set of test questions, the measured retrieval accuracy, and an honest list of the failure cases I have not fixed yet.</p>
+    <p class="note">Not written yet. It will be here when the search behind the inkwell is, and not before — a published number I cannot defend is worse than no number.</p>
+  </section>
+
+  <section id="letters">
+    <p class="marker">chapter v — letters</p>
+    <h2>Letters</h2>
+    <p>If you are hiring for AI/ML engineering work, or you want to talk about retrieval, I would like to hear from you.</p>
+    <ul class="links">
+      <li><a href="https://github.com/anuradha1304">github</a></li>
+      <li><a href="https://linkedin.com/in/anuradhaverma13">linkedin</a></li>
+      <li><a href="https://codolio.com/profile/anuradha1304">codolio</a></li>
+      <li><a href="mailto:REPLACE-WITH-YOUR-EMAIL">email</a></li>
+    </ul>
+    <p class="note">Replace REPLACE-WITH-YOUR-EMAIL in the markup with your real address before sharing this link.</p>
+  </section>
+
+  <footer>Written and built by hand, 2026. No frameworks were harmed.</footer>
+</div>
+</main>
+
+<nav id="nav" aria-label="Sections">
+  <button data-stop="desk" aria-current="true">the desk</button>
+  <button data-stop="book">the book</button>
+  <button data-stop="cards">the works</button>
+  <button data-stop="ink">the inkwell</button>
+  <button data-stop="ledger">the ledger</button>
+  <button data-stop="letter">letters</button>
   <button id="btnLamp">the lamp</button>
 </nav>
-
-<noscript>
-  <p style="position:fixed;bottom:60px;left:0;right:0;text-align:center;font-size:14px">
-    Anuradha Verma — retrieval systems and LLM applications.
-    github.com/anuradha1304 · linkedin.com/in/anuradhaverma13
-  </p>
-</noscript>
 
 <script>
 (function () {
   "use strict";
 
+  var svg    = document.getElementById("scene");
+  var hero   = document.getElementById("hero");
+  var camera = document.getElementById("camera");
+
   /* =============================================================
-     1. THE CAMERA
-     The entire navigation system. Each view is a point in world
-     space plus a zoom level. Nothing else.
+     1. THE VIEWS
+     A world coordinate and a zoom. STOPS is the order the camera
+     visits them as you scroll — the tour route.
      ============================================================= */
 
-  var VIEWPORT = { w: 1200, h: 750 };          // matches the svg viewBox
-  var CENTRE   = { x: VIEWPORT.w / 2, y: VIEWPORT.h / 2 };
-
+  /* nx / ny are optional narrow-screen overrides: where to point the
+     camera when the screen is too narrow for the object's full width.
+     The open book is the only thing wide enough to need one — on a
+     phone we frame its right-hand page, which is where the words are. */
   var VIEWS = {
-    desk:   { x: 775,  y: 500, scale: 0.74 },
-    book:   { x: 880,  y: 455, scale: 1.45 },
-    cards:  { x: 300,  y: 672, scale: 1.75 },
-    ink:    { x: 1250, y: 520, scale: 1.55 },
-    letter: { x: 1270, y: 232, scale: 1.95 },
-    ledger: { x: 800,  y: 806, scale: 1.70 }
+    desk:   { x: 775,  y: 520, scale: 0.68 },
+    book:   { x: 880,  y: 455, scale: 1.45, nx: 1012, ny: 450 },
+    cards:  { x: 300,  y: 672, scale: 1.70 },
+    ink:    { x: 1250, y: 520, scale: 1.50 },
+    ledger: { x: 800,  y: 806, scale: 1.65 },
+    letter: { x: 1270, y: 232, scale: 1.90 }
   };
-
-  var camera  = document.getElementById("camera");
-  var current = "desk";
-  var drift   = { x: 0, y: 0 };    // small parallax offset from the mouse
-
-  /* The formula from the explanation.
-
-     We want the world point (v.x, v.y) to land at the centre of the
-     screen after being scaled by v.scale.
-
-     Read the transform RIGHT TO LEFT, because that is the order SVG
-     applies it: scale the world first, THEN slide it. If you write
-     scale() before translate() the translation gets multiplied by the
-     scale too and the camera lands somewhere else entirely. */
-  function apply() {
-    var v = VIEWS[current];
-    var tx = CENTRE.x - v.scale * v.x + drift.x;
-    var ty = CENTRE.y - v.scale * v.y + drift.y;
-    camera.setAttribute("transform", "translate(" + tx + "," + ty + ") scale(" + v.scale + ")");
-  }
-
-  function goTo(name) {
-    if (!VIEWS[name]) return;
-    current = name;
-    apply();
-    navButtons.forEach(function (b) {
-      b.setAttribute("aria-current", b.dataset.view === name ? "true" : "false");
-    });
-    announce.textContent = "Viewing " + name;
-  }
-
-  /* The easing lives in CSS rather than in JS, so the browser can run
-     it on the compositor instead of the main thread. Smoother, and it
-     keeps the animation out of our code. */
-  camera.style.transition = "transform 1.25s cubic-bezier(.33,.9,.25,1)";
+  var STOPS_WIDE   = ["desk", "book", "cards", "ink", "ledger", "letter"];
+  var STOPS_NARROW = ["book", "cards", "ink", "ledger", "letter"];
+  var STOPS = STOPS_WIDE;
+  var scaleMul = 1, centreYFrac = 0.5, narrow = false;
 
   /* =============================================================
-     2. PARALLAX
-     The camera drifts a few pixels against the mouse. Tiny — under
-     twenty pixels — but it is most of why the scene reads as a
-     space you are looking into rather than a flat picture.
+     2. THE VIEWPORT
+     The viewBox WIDTH is pinned at 1200 and only its height follows
+     the screen's aspect ratio. That is the whole mobile fix: an
+     object covers the same fraction of the screen on a phone as on
+     a laptop, so one set of scale numbers works everywhere.
      ============================================================= */
 
-  var MAX_DRIFT = 18;
+  var VW = 1200, VH = 750;
 
-  function onMove(e) {
+  function sizeViewport() {
+    VH = 1200 * (window.innerHeight / window.innerWidth);
+    svg.setAttribute("viewBox", "0 0 " + VW + " " + VH);
+
+    /* A portrait phone cannot show a wide desk as an overview without
+       shrinking it to a postage stamp. So on narrow screens we drop
+       the wide shot entirely, zoom each object to fill the width, and
+       sit it a little above centre to clear the nav bar. The tour
+       still works; you just never see the whole desk at once. */
+    narrow      = window.innerWidth < 700;
+    STOPS       = narrow ? STOPS_NARROW : STOPS_WIDE;
+    scaleMul    = narrow ? 1.7 : 1;
+    centreYFrac = narrow ? 0.44 : 0.5;
+  }
+
+  /* =============================================================
+     3. THE CAMERA
+     Scale the world, then slide the target point to the middle.
+     Read the transform right to left — that is the order SVG
+     applies it. Swap the two and the zoom flies off target.
+     ============================================================= */
+
+  var drift = { x: 0, y: 0 };
+  var cam   = { x: VIEWS.desk.x, y: VIEWS.desk.y, scale: VIEWS.desk.scale };
+
+  function apply() {
+    var tx = VW / 2 - cam.scale * cam.x + drift.x;
+    var ty = VH * centreYFrac - cam.scale * cam.y + drift.y;
+    camera.setAttribute("transform", "translate(" + tx + "," + ty + ") scale(" + cam.scale + ")");
+  }
+
+  /* =============================================================
+     4. SCROLL DRIVES THE CAMERA
+     Six stops over six screens of scrolling. Work out which pair of
+     stops we are between, how far between them, and average the two
+     views. A keyframe animation whose timeline is the scrollbar.
+     ============================================================= */
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function vx(v) { return (narrow && v.nx !== undefined) ? v.nx : v.x; }
+  function vy(v) { return (narrow && v.ny !== undefined) ? v.ny : v.y; }
+
+  /* Linear t would make the camera arrive and leave at full speed,
+     which reads as mechanical. Smoothstep eases both ends, so each
+     stop feels like somewhere the camera settles. */
+  function smoothstep(t) { return t * t * (3 - 2 * t); }
+
+  function cameraFromScroll() {
+    var span = hero.offsetHeight - window.innerHeight;   // scrollable distance
+    var progress = span > 0 ? window.scrollY / span : 0;
+    progress = Math.max(0, Math.min(1, progress));
+
+    var p = progress * (STOPS.length - 1);
+    var i = Math.min(Math.floor(p), STOPS.length - 2);
+    var t = smoothstep(p - i);
+
+    var a = VIEWS[STOPS[i]], b = VIEWS[STOPS[i + 1]];
+    cam.x     = lerp(vx(a), vx(b), t);
+    cam.y     = lerp(vy(a), vy(b), t);
+    cam.scale = lerp(a.scale, b.scale, t) * scaleMul;
+
+    markCurrent(STOPS[Math.round(p)]);
+    apply();
+  }
+
+  /* Scroll fires far more often than the screen refreshes. Doing the
+     work inside one rAF per frame means we never compute a transform
+     the browser will not get a chance to paint. */
+  var queued = false;
+  function onScroll() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; cameraFromScroll(); });
+  }
+
+  /* Where in the page a given stop sits. Clicking an object scrolls
+     here, which is why click and scroll can never disagree — there
+     is only one source of truth, and it is scrollY. */
+  function scrollYForStop(n) {
+    var span = hero.offsetHeight - window.innerHeight;
+    return span * (n / (STOPS.length - 1));
+  }
+
+  /* Stops are named, not numbered, because the list differs between
+     wide and narrow screens. A name that is not on this screen's tour
+     (the wide desk shot, on a phone) falls back to the first stop. */
+  function stopIndex(name) {
+    var i = STOPS.indexOf(name);
+    return i < 0 ? 0 : i;
+  }
+
+  function goToStop(name) {
+    window.scrollTo({ top: scrollYForStop(stopIndex(name)), behavior: "smooth" });
+  }
+
+  /* =============================================================
+     5. PARALLAX
+     The camera drifts a few pixels against the mouse. Small enough
+     to be subliminal; most of why the scene reads as a space.
+     ============================================================= */
+
+  var MAX_DRIFT = 16;
+  function onMouseMove(e) {
     drift.x = ((e.clientX / window.innerWidth)  - 0.5) * -MAX_DRIFT * 2;
     drift.y = ((e.clientY / window.innerHeight) - 0.5) * -MAX_DRIFT * 2;
     apply();
   }
 
   /* =============================================================
-     3. THE CURSOR
-     nib  — follows the pointer exactly, no smoothing
-     ring — follows with lag, which is what sells it as an object
-     drops— ink that dries where the quill passed
-
-     The lag is a lerp: each frame, move a fraction of the remaining
-     distance. Never reaches the target, always approaching it. That
-     asymptote is why it feels weighted instead of snappy.
+     6. THE CURSOR
+     nib follows exactly; ring follows with lag; ink dries behind.
+     The lag is a lerp toward the target each frame — it never quite
+     arrives, which is exactly why it feels like it has weight.
      ============================================================= */
 
   var hasPointer = window.matchMedia("(pointer:fine)").matches;
@@ -411,37 +536,29 @@ body.has-pointer a,body.has-pointer button,body.has-pointer .obj{cursor:none}
     document.body.appendChild(nib);
     document.body.appendChild(ring);
 
-    var mx = window.innerWidth / 2, my = window.innerHeight / 2;
-    var rx = mx, ry = my;                 // the ring's own, lagging position
-    var lastDropX = mx, lastDropY = my;
+    var mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
+    var lastX = mx, lastY = my;
 
     document.addEventListener("mousemove", function (e) {
       mx = e.clientX; my = e.clientY;
-      nib.style.opacity = "1";
-      ring.style.opacity = ".55";
-      onMove(e);
+      nib.style.opacity = "1"; ring.style.opacity = ".55";
+      onMouseMove(e);
       if (!reduced) dropInk();
     });
-
     document.addEventListener("mouseleave", function () {
-      nib.style.opacity = "0";
-      ring.style.opacity = "0";
+      nib.style.opacity = "0"; ring.style.opacity = "0";
     });
 
-    /* One drop every 30px of travel, not every mousemove event.
-       Mousemove can fire 100+ times a second; spacing by distance
-       keeps the trail even whether you move fast or slow, and caps
-       how many elements exist at once. */
+    /* One drop per 30px travelled, not per event. Mousemove can fire
+       a hundred times a second; spacing by distance keeps the trail
+       even at any speed and caps how many nodes exist at once. */
     function dropInk() {
-      var dist = Math.hypot(mx - lastDropX, my - lastDropY);
-      if (dist < 30) return;
-      lastDropX = mx; lastDropY = my;
-
+      if (Math.hypot(mx - lastX, my - lastY) < 30) return;
+      lastX = mx; lastY = my;
       var d = document.createElement("div");
       d.className = "drop";
       d.style.transform = "translate(" + mx + "px," + my + "px)";
       document.body.appendChild(d);
-
       var x = mx, y = my;
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
@@ -453,24 +570,21 @@ body.has-pointer a,body.has-pointer button,body.has-pointer .obj{cursor:none}
     }
 
     (function frame() {
-      rx += (mx - rx) * 0.15;             // 0.15 of the gap per frame
+      rx += (mx - rx) * 0.15;
       ry += (my - ry) * 0.15;
       nib.style.transform  = "translate(" + mx + "px," + my + "px)";
       ring.style.transform = "translate(" + rx + "px," + ry + "px)";
       requestAnimationFrame(frame);
     })();
 
-    document.querySelectorAll(".obj, #nav button").forEach(function (el) {
+    document.querySelectorAll(".obj, #nav button, a").forEach(function (el) {
       el.addEventListener("mouseenter", function () { ring.classList.add("wide"); });
       el.addEventListener("mouseleave", function () { ring.classList.remove("wide"); });
     });
   }
 
   /* =============================================================
-     4. INTERACTION
-     Objects and nav buttons are two doors into the same function.
-     Each object is a real focusable control, so the whole desk works
-     from the keyboard with Tab and Enter.
+     7. INTERACTION
      ============================================================= */
 
   var announce = document.createElement("p");
@@ -478,30 +592,37 @@ body.has-pointer a,body.has-pointer button,body.has-pointer .obj{cursor:none}
   announce.setAttribute("aria-live", "polite");
   document.body.appendChild(announce);
 
-  var navButtons = Array.prototype.slice.call(document.querySelectorAll("#nav button[data-view]"));
+  var navButtons = Array.prototype.slice.call(document.querySelectorAll("#nav button[data-stop]"));
+  var currentStop = null;
+
+  function markCurrent(name) {
+    if (name === currentStop) return;
+    currentStop = name;
+    navButtons.forEach(function (b) {
+      b.setAttribute("aria-current", b.dataset.stop === name ? "true" : "false");
+    });
+    announce.textContent = "Viewing " + name;
+  }
+
   navButtons.forEach(function (b) {
-    b.addEventListener("click", function () { goTo(b.dataset.view); });
+    b.addEventListener("click", function () { goToStop(b.dataset.stop); });
   });
 
-  var OBJECT_VIEW = { oBook: "book", oCards: "cards", oInk: "ink", oSeal: "letter", oLedger: "ledger" };
-  Object.keys(OBJECT_VIEW).forEach(function (id) {
+  var OBJECT_STOP = { oBook: "book", oCards: "cards", oInk: "ink", oLedger: "ledger", oSeal: "letter" };
+  Object.keys(OBJECT_STOP).forEach(function (id) {
     var el = document.getElementById(id);
-    el.addEventListener("click", function () { goTo(OBJECT_VIEW[id]); });
+    el.addEventListener("click", function () { goToStop(OBJECT_STOP[id]); });
     el.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goTo(OBJECT_VIEW[id]); }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goToStop(OBJECT_STOP[id]); }
     });
   });
 
-  /* Escape pulls back to the whole desk. Cheap, and people reach for
-     it instinctively once they are zoomed in somewhere. */
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") goTo("desk");
+    if (e.key === "Escape") goToStop(STOPS[0]);
   });
 
-  /* ---- the lamp ---- */
   function toggleLamp() {
-    var now = document.documentElement.getAttribute("data-theme");
-    var next = now === "ink" ? "parchment" : "ink";
+    var next = document.documentElement.getAttribute("data-theme") === "ink" ? "parchment" : "ink";
     document.documentElement.setAttribute("data-theme", next);
     try { localStorage.setItem("desk-theme", next); } catch (err) {}
     announce.textContent = next === "ink" ? "Lamp out" : "Lamp lit";
@@ -512,32 +633,32 @@ body.has-pointer a,body.has-pointer button,body.has-pointer .obj{cursor:none}
   });
   document.getElementById("btnLamp").addEventListener("click", toggleLamp);
 
-  /* Remember the choice. Wrapped in try/catch because localStorage
-     throws outright in some private-browsing modes — an unguarded
-     read here would kill every script below it. */
+  /* localStorage throws outright in some private-browsing modes, so
+     an unguarded read here would kill every line below it. */
   try {
     var saved = localStorage.getItem("desk-theme");
     if (saved) document.documentElement.setAttribute("data-theme", saved);
   } catch (err) {}
 
   /* =============================================================
-     5. ARRIVAL
-     Open wide on the whole desk, then push in to the book. The pause
-     before the move is deliberate: anticipation before action is the
-     oldest trick in animation, and without it the move reads as a
-     glitch rather than a choice.
+     8. START
      ============================================================= */
 
-  goTo("desk");
-  if (reduced) {
-    goTo("book");
-  } else {
-    setTimeout(function () { goTo("book"); }, 900);
+  function layout() {
+    sizeViewport();                                   /* sets STOPS first */
+    hero.style.height = (STOPS.length * 100) + "vh";  /* one screen per stop */
+    cameraFromScroll();
   }
 
-  var hint = document.getElementById("hint");
-  setTimeout(function () { hint.classList.add("show"); }, 2600);
-  setTimeout(function () { hint.classList.remove("show"); }, 9000);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", layout);
+  layout();
+
+  var cue = document.getElementById("scrollcue");
+  setTimeout(function () { cue.classList.add("show"); }, 1800);
+  window.addEventListener("scroll", function () {
+    if (window.scrollY > 80) cue.classList.remove("show");
+  }, { passive: true });
 
 })();
 </script>
