@@ -21,15 +21,25 @@
   --paper:#EFE4CC; --page:#F8F2E2; --ink:#2E2823; --ink-soft:#6B5F4A;
   --line:#C9B894;  --accent:#8C5A2B; --brass:#B07D2B; --seal:#9A3B2E;
   --focus:#8C5A2B; --pot:#241F1A;
+  --mat:#3E4A3C; --mat-line:#5E6C58;
+  /* lamplight */
+  --brassd:#7E5A1C; --brassl:#E2BE72;
+  --lux:#FFD27A; --luxhot:#FFF1C9;
+  --shade:rgba(120,74,30,.30);   /* warm dusk at the edges, not grey */
+  --beam:.62; --rays:1; --blend:normal;
 }
 html[data-theme="ink"]{
   --paper:#15120E; --page:#1E1A14; --ink:#E8DCC8; --ink-soft:#A1927A;
   --line:#3A3227;  --accent:#C9922E; --brass:#C9922E; --seal:#8A3328;
   --focus:#C9922E; --pot:#070605;
+  --mat:#1E2620; --mat-line:#33402F;
+  --brassd:#7A561A; --brassl:#F0C978;
+  --lux:#FFC560; --luxhot:#FFF0C4;
+  --shade:rgba(0,0,0,.62);
+  --beam:1; --rays:.75; --blend:screen;
 }
 
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{
   margin:0; background:var(--paper); color:var(--ink);
   font-family:"EB Garamond",Georgia,serif;
@@ -69,7 +79,7 @@ body.has-pointer,body.has-pointer a,body.has-pointer button,body.has-pointer .ob
   transform:translate(-80px,-80px);transition:opacity .25s}
 #nib{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--brass)}
 #ring{width:30px;height:30px;margin:-15px 0 0 -15px;border:1.5px solid var(--brass);
-  transition:width .22s ease,height .22s ease,margin .22s ease,opacity .25s}
+  transition:width .16s ease,height .16s ease,margin .16s ease,opacity .2s}
 #ring.wide{width:52px;height:52px;margin:-26px 0 0 -26px}
 .drop{position:fixed;top:0;left:0;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;
   background:var(--brass);pointer-events:none;z-index:59;opacity:.4;
@@ -125,6 +135,95 @@ a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace;
   font-size:11px;color:var(--ink-soft)}
 
+/* ---------------------------------------------------------------
+   THE INKWELL PANEL
+   Fixed over the desk, and only visible while the camera is at the
+   inkwell. visibility:hidden (not just opacity) when closed, so its
+   controls also drop out of the keyboard tab order.
+   --------------------------------------------------------------- */
+#ask{position:fixed;z-index:45;left:28px;top:50%;width:min(430px,calc(100vw - 56px));
+  max-height:calc(100vh - 150px);overflow:auto;background:var(--page);
+  border:1px solid var(--line);border-radius:6px;padding:20px 22px 14px;
+  opacity:0;visibility:hidden;transform:translate(-14px,-50%);
+  transition:opacity .35s ease,transform .35s ease,visibility 0s linear .35s,background .6s ease}
+#ask.open{opacity:1;visibility:visible;transform:translate(0,-50%);
+  transition:opacity .45s ease .25s,transform .45s ease .25s,visibility 0s,background .6s ease}
+#ask .kicker{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;
+  color:var(--ink-soft);margin:0 0 10px}
+#askForm{display:flex;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px}
+#askInput{flex:1;min-width:0;background:transparent;border:none;outline:none;color:var(--ink);
+  font-family:"EB Garamond",serif;font-size:19px;font-style:italic;padding:4px 0}
+#askInput::placeholder{color:var(--ink-soft);opacity:.8}
+#askForm button,.sugg{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--accent);
+  background:transparent;border:1px solid var(--line);border-radius:3px;padding:6px 10px}
+#askForm button:hover,.sugg:hover,#askForm button:focus-visible,.sugg:focus-visible{border-color:var(--accent)}
+#askInput:focus-visible{box-shadow:0 2px 0 var(--focus)}
+#askStatus{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-soft);
+  min-height:16px;margin:8px 0 6px;line-height:1.6}
+#askSuggest{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.sugg{color:var(--ink-soft);text-align:left}
+.meta{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-soft);margin:12px 0 2px}
+.hit{border-top:1px solid var(--line);padding:11px 0 9px}
+.hit h4{font-size:16px;font-weight:500;font-style:italic;margin:0 0 3px;color:var(--ink)}
+#ask .hit p{font-size:15px;line-height:1.6;margin:0 0 7px;color:var(--ink-soft)}
+.score{display:flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;
+  font-size:10px;color:var(--ink-soft)}
+.bar{flex:0 0 72px;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+#ask .empty{font-size:15px;line-height:1.6;color:var(--ink-soft);margin:12px 0 4px}
+.asklink{font:inherit;color:var(--accent);background:none;border:none;padding:0;
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+@media (max-width:699px){
+  #ask{left:10px;right:10px;width:auto;top:auto;bottom:96px;max-height:56vh;
+       transform:translateY(14px)}
+  #ask.open{transform:none}
+}
+
+/* ---------------------------------------------------------------
+   LAMPLIGHT
+   Light is drawn as blurred, fading shapes laid over the desk.
+   pointer-events:none on all of it, so clicks fall through to the
+   objects underneath. In ink mode it is screen-blended, which only
+   ever brightens — exactly how light behaves in a dark room.
+   --------------------------------------------------------------- */
+.light{pointer-events:none;mix-blend-mode:var(--blend)}
+.beam{opacity:var(--beam)}
+.rays{opacity:var(--rays)}
+.ray,.bloom,.glint,.mote{transform-box:fill-box}
+.bloom,.glint{transform-origin:center}
+.ray{transform-origin:0 50%}
+.booktext{pointer-events:none}
+/* The words drawn under the light are hidden; their twins above it show.
+   opacity, not display, so screen readers still find them. */
+#oBook > g text{opacity:0}
+/* In the dark the lamp makes the page bright, and on a bright page ink is
+   dark: the book's words turn to dark ink, as they would on a real desk. */
+html.lit[data-theme="ink"] .booktext .t-title{fill:#2A1F14}
+html.lit[data-theme="ink"] .booktext .t-body,
+html.lit[data-theme="ink"] .booktext .t-chapter,
+html.lit[data-theme="ink"] .booktext .t-label{fill:#45351F}
+html.lit[data-theme="ink"] .booktext .t-label[fill]{fill:#6A3B0E}
+html.lit[data-theme="ink"] .booktext .rule{stroke:#8A7048}
+@media (prefers-reduced-motion:no-preference){
+  .ray{animation:sway 11s ease-in-out infinite}
+  .ray.b{animation-duration:14s;animation-delay:-5s}
+  .ray.c{animation-duration:9s;animation-delay:-2s}
+  .cone{animation:breathe 9s ease-in-out infinite}
+  .bloom{animation:pulse 6s ease-in-out infinite}
+  .mote{animation:rise 10s ease-in-out infinite}
+  .mote.b{animation-duration:13s;animation-delay:-4s}
+  .mote.c{animation-duration:8s;animation-delay:-6s}
+  .mote.d{animation-duration:11s;animation-delay:-9s}
+  .glint{animation:twinkle 5s ease-in-out infinite}
+  .glint.b{animation-duration:6.5s;animation-delay:-2.5s}
+  .glint.c{animation-duration:4.2s;animation-delay:-1.4s}
+}
+@keyframes sway{0%,100%{transform:rotate(-1.8deg);opacity:.55}50%{transform:rotate(1.8deg);opacity:1}}
+@keyframes breathe{0%,100%{opacity:.82}50%{opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(.94);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}20%{opacity:1}80%{opacity:.6}100%{transform:translate(14px,-70px);opacity:0}}
+@keyframes twinkle{0%,100%{transform:scale(.3) rotate(0deg);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}
+
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
   clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
@@ -137,7 +236,6 @@ footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace
   #nav button{font-size:10px;padding:5px 8px}
 }
 @media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
   .drop{display:none}
 }
 </style>
@@ -157,33 +255,100 @@ footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace
       <circle cx="23" cy="25" r=".7" fill="var(--line)" opacity=".3"/>
       <circle cx="29" cy="5" r=".6" fill="var(--line)" opacity=".25"/>
     </pattern>
+    <!-- lamplight. The big soft light is painted once into an image by
+         script (see LAMPLIGHT). Only cheap gradients live here. -->
+    <radialGradient id="dot" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="var(--luxhot)" stop-opacity="1"/>
+      <stop offset=".4" stop-color="var(--luxhot)" stop-opacity=".55"/>
+      <stop offset="1" stop-color="var(--luxhot)" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lampshadow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#000" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset=".18" stop-color="var(--luxhot)" stop-opacity=".9"/>
+      <stop offset=".5" stop-color="var(--lux)" stop-opacity=".32"/>
+      <stop offset="1" stop-color="var(--lux)" stop-opacity="0"/>
+    </radialGradient>
+    <!-- in world units, centred on the book: the far desk falls into shadow -->
+    <radialGradient id="vignette" gradientUnits="userSpaceOnUse" cx="820" cy="500" r="980">
+      <stop offset=".25" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="var(--shade)"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF8E6" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#FFE3A6" stop-opacity=".95"/>
+    </linearGradient>
+    <linearGradient id="brassG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="var(--brassd)"/>
+      <stop offset=".45" stop-color="var(--brassl)"/>
+      <stop offset="1" stop-color="var(--brass)"/>
+    </linearGradient>
   </defs>
 
-  <!-- THE WORLD. Nothing in here ever moves; only #camera does. -->
+  <!-- THE WORLD. Nothing in here ever moves; only #camera does.
+
+       LAYOUT GRID (world coordinates):
+         lamp          centre column, top      (860, 110)
+         book          centre column, middle   (860, 470)  <- the hero
+         works         left column, middle     (313, 470)
+         letters       right column, middle    (1373, 470)
+         inkwell       bottom row, left        (595, 754)
+         ledger        bottom row, right       (1125, 800)
+       Side columns sit an equal 75 units from the book; the bottom row
+       is mirrored about the centre line (860 +/- 265). The scroll tour
+       visits them in a U: book -> works -> inkwell -> ledger -> letters. -->
   <g id="camera">
+    <!-- THE WORLD, seen from directly above, as if you are sitting at the
+         desk at the bottom edge of the screen. Nothing in here ever moves;
+         only #camera does.
+
+         Everything is placed where a person would actually keep it:
+           open book     in front of you, on the leather mat  (825, 540)
+           index cards   to your left, tucked under the mat   (340, 560)
+           lamp          back-left, a tulip lamp seen from the side, shining on the book (270, 250)
+           ledger        set aside at the back                (790, 190)
+           letters       a small pile, back-right             (1260, 232)
+           inkwell       at your right hand                   (1320, 640)
+         The scroll tour goes clockwise: book -> works -> ledger ->
+         letters -> inkwell. -->
     <rect x="-2400" y="-2400" width="7000" height="7000" fill="var(--paper)"/>
     <rect x="-2400" y="-2400" width="7000" height="7000" fill="url(#speck)"/>
-    <ellipse cx="880" cy="560" rx="620" ry="440" fill="var(--page)" opacity=".50"/>
-    <ellipse cx="860" cy="545" rx="420" ry="300" fill="var(--page)" opacity=".55"/>
 
-    <!-- lamp -->
-    <g class="obj" id="oLamp" tabindex="0" role="button" aria-label="The lamp. Switch between parchment and ink.">
-      <circle class="halo f-brass" cx="300" cy="250" r="150"/>
-      <rect class="focus-ring" x="176" y="128" width="248" height="268" rx="10"/>
-      <ellipse class="f-paper" cx="300" cy="372" rx="92" ry="26"/>
-      <ellipse class="ln" cx="300" cy="372" rx="92" ry="26"/>
-      <rect class="f-brass" x="292" y="258" width="16" height="112"/>
-      <path class="f-brass" d="M196 258 L404 258 L364 160 L236 160 Z"/>
-      <path class="ln-ink" d="M196 258 L404 258 L364 160 L236 160 Z" opacity=".45"/>
-      <path d="M196 258 L404 258 L364 160 L236 160 Z" fill="url(#hatch)" opacity=".5"/>
-      <circle class="f-page" cx="300" cy="248" r="13"/>
-      <text class="t-small" x="300" y="412" text-anchor="middle">the lamp</text>
+
+    <g class="obj" transform="translate(40 -120)" id="oCards" tabindex="0" role="button" aria-label="The index cards. Projects.">
+      <circle class="halo f-accent" cx="290" cy="690" r="190"/>
+      <rect class="focus-ring" x="128" y="572" width="330" height="236" rx="10"/>
+      <g transform="rotate(-9 290 690)">
+        <rect class="f-page" x="160" y="612" width="252" height="156" rx="4"/>
+        <rect class="ln" x="160" y="612" width="252" height="156" rx="4"/>
+        <text class="t-label" x="184" y="652">drishti</text>
+      </g>
+      <g transform="rotate(-4 300 686)">
+        <rect class="f-page" x="178" y="600" width="252" height="156" rx="4"/>
+        <rect class="ln" x="178" y="600" width="252" height="156" rx="4"/>
+        <text class="t-label" x="202" y="640">delivery-diagnostic</text>
+      </g>
+      <g transform="rotate(3 312 680)">
+        <rect class="f-page" x="196" y="588" width="252" height="156" rx="4"/>
+        <rect class="ln" x="196" y="588" width="252" height="156" rx="4"/>
+        <text class="t-label" x="220" y="628" fill="var(--ink)">doctalk</text>
+        <text class="t-chapter" x="220" y="656">retrieval over long pdfs</text>
+        <line class="rule" x1="220" y1="676" x2="424" y2="676"/>
+        <text class="t-small" x="220" y="700">python · embeddings · faiss</text>
+      </g>
+      <text class="t-small" x="296" y="836" text-anchor="middle">the works</text>
     </g>
 
-    <!-- book -->
-    <g class="obj" id="oBook" tabindex="0" role="button" aria-label="The open book. About Anuradha.">
+    <!-- the leather desk mat: drawn after the cards so they tuck under it -->
+    <rect x="470" y="330" width="710" height="422" rx="8" fill="var(--mat)"/>
+    <rect x="486" y="346" width="678" height="390" rx="4" fill="none" stroke="var(--mat-line)" stroke-width="1.5"/>
+
+    <g class="obj" transform="translate(-30 75)" id="oBook" tabindex="0" role="button" aria-label="The open book. About Anuradha.">
       <circle class="halo f-accent" cx="860" cy="470" r="250"/>
-      <g transform="rotate(-1.6 860 470)">
+      <g transform="rotate(-1.5 860 470)">
         <rect class="focus-ring" x="546" y="292" width="618" height="348" rx="8"/>
         <rect class="f-page" x="556" y="300" width="290" height="330" rx="4"/>
         <rect class="f-page" x="854" y="300" width="300" height="330" rx="4"/>
@@ -206,53 +371,15 @@ footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace
         <text class="t-label" x="880" y="520">final year, computer science</text>
         <text class="t-label" x="880" y="558" fill="var(--accent)">open to ai/ml roles, june 2027</text>
       </g>
+      <text class="t-small" x="860" y="702" text-anchor="middle">the book</text>
     </g>
 
-    <!-- cards -->
-    <g class="obj" id="oCards" tabindex="0" role="button" aria-label="The index cards. Projects.">
-      <circle class="halo f-accent" cx="290" cy="690" r="190"/>
-      <rect class="focus-ring" x="128" y="572" width="330" height="236" rx="10"/>
-      <g transform="rotate(-11 290 690)">
-        <rect class="f-page" x="160" y="612" width="252" height="156" rx="4"/>
-        <rect class="ln" x="160" y="612" width="252" height="156" rx="4"/>
-        <text class="t-label" x="184" y="652">drishti</text>
-      </g>
-      <g transform="rotate(-4 300 686)">
-        <rect class="f-page" x="178" y="600" width="252" height="156" rx="4"/>
-        <rect class="ln" x="178" y="600" width="252" height="156" rx="4"/>
-        <text class="t-label" x="202" y="640">delivery-diagnostic</text>
-      </g>
-      <g transform="rotate(4 312 680)">
-        <rect class="f-page" x="196" y="588" width="252" height="156" rx="4"/>
-        <rect class="ln" x="196" y="588" width="252" height="156" rx="4"/>
-        <text class="t-label" x="220" y="628" fill="var(--ink)">doctalk</text>
-        <text class="t-chapter" x="220" y="656">retrieval over long pdfs</text>
-        <line class="rule" x1="220" y1="676" x2="424" y2="676"/>
-        <text class="t-small" x="220" y="700">python · embeddings · faiss</text>
-      </g>
-    </g>
+    
 
-    <!-- inkwell -->
-    <g class="obj" id="oInk" tabindex="0" role="button" aria-label="The inkwell. Ask a question about my work.">
-      <circle class="halo f-accent" cx="1230" cy="600" r="200"/>
-      <rect class="focus-ring" x="1086" y="356" width="300" height="320" rx="10"/>
-      <ellipse class="f-paper" cx="1222" cy="642" rx="84" ry="26"/>
-      <ellipse class="ln" cx="1222" cy="642" rx="84" ry="26"/>
-      <path class="f-pot" d="M1150 638 Q1222 540 1294 638 Z"/>
-      <ellipse class="f-pot" cx="1222" cy="596" rx="60" ry="20"/>
-      <ellipse class="ln" cx="1222" cy="596" rx="60" ry="20" opacity=".5"/>
-      <path class="f-page" d="M1236 586 L1352 392 L1366 402 L1252 594 Z"/>
-      <path class="ln" d="M1236 586 L1352 392 L1366 402 L1252 594 Z"/>
-      <path d="M1236 586 L1352 392 L1366 402 L1252 594 Z" fill="url(#hatch)" opacity=".35"/>
-      <path class="ln-ink" d="M1352 392 L1366 402" stroke="var(--brass)" stroke-width="4"/>
-      <text class="t-small" x="1222" y="700" text-anchor="middle">ask a question</text>
-    </g>
-
-    <!-- ledger -->
-    <g class="obj" id="oLedger" tabindex="0" role="button" aria-label="The ledger. How well the search actually works.">
+    <g class="obj" transform="translate(-10 -625)" id="oLedger" tabindex="0" role="button" aria-label="The ledger. How well the search actually works.">
       <circle class="halo f-accent" cx="800" cy="810" r="178"/>
       <rect class="focus-ring" x="644" y="704" width="312" height="212" rx="10"/>
-      <g transform="rotate(3 800 810)">
+      <g transform="rotate(4 800 810)">
         <rect class="f-paper" x="668" y="730" width="272" height="168" rx="5"/>
         <rect class="ln" x="668" y="730" width="272" height="168" rx="5"/>
         <rect class="f-pot" x="660" y="722" width="272" height="168" rx="5"/>
@@ -264,13 +391,17 @@ footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace
         <text class="t-label" x="714" y="790">the ledger</text>
         <text class="t-small" x="714" y="811">trials &amp; errors</text>
       </g>
+      <text class="t-small" x="800" y="938" text-anchor="middle">the ledger</text>
     </g>
 
-    <!-- letter -->
-    <g class="obj" id="oSeal" tabindex="0" role="button" aria-label="The sealed letter. Contact and links.">
+    <g class="obj" transform="translate(-10 0)" id="oSeal" tabindex="0" role="button" aria-label="The sealed letter. Contact and links.">
       <circle class="halo f-accent" cx="1270" cy="230" r="160"/>
       <rect class="focus-ring" x="1136" y="128" width="276" height="212" rx="10"/>
-      <g transform="rotate(6 1270 230)">
+      <g transform="rotate(-5 1262 244)">
+        <rect class="f-paper" x="1150" y="168" width="228" height="152" rx="3"/>
+        <rect class="ln" x="1150" y="168" width="228" height="152" rx="3"/>
+      </g>
+      <g transform="rotate(3 1270 230)">
         <rect class="f-page" x="1156" y="152" width="228" height="152" rx="3"/>
         <rect class="ln" x="1156" y="152" width="228" height="152" rx="3"/>
         <path class="ln" d="M1156 152 L1270 242 L1384 152"/>
@@ -278,6 +409,124 @@ footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace
         <text class="t-chapter" x="1270" y="259" text-anchor="middle" fill="var(--page)" font-size="20">av</text>
       </g>
       <text class="t-small" x="1270" y="340" text-anchor="middle">letters</text>
+    </g>
+
+    <g class="obj" id="oInk" tabindex="0" role="button" aria-label="The inkwell. Ask a question about my work.">
+      <circle class="halo f-accent" cx="1350" cy="660" r="175"/>
+      <rect class="focus-ring" x="1222" y="540" width="282" height="250" rx="10"/>
+      <!-- seen from above: saucer, glass well, the ink itself, and the
+           quill set down beside it, pointing away from the book -->
+      <circle class="f-paper" cx="1310" cy="630" r="72"/>
+      <circle class="ln" cx="1310" cy="630" r="72"/>
+      <circle class="f-page" cx="1310" cy="630" r="50"/>
+      <circle class="ln" cx="1310" cy="630" r="50"/>
+      <circle class="f-pot" cx="1310" cy="630" r="31"/>
+      <path d="M1293 615 A22 22 0 0 1 1319 607" stroke="var(--page)" stroke-width="2.5" fill="none" opacity=".55"/>
+      <path class="f-page" d="M1342 650 C1394 664 1444 704 1480 774 C1430 744 1382 714 1338 668 Z"/>
+      <path d="M1342 650 C1394 664 1444 704 1480 774 C1430 744 1382 714 1338 668 Z" fill="url(#hatch)" opacity=".35"/>
+      <path class="ln" d="M1342 650 C1394 664 1444 704 1480 774 C1430 744 1382 714 1338 668 Z"/>
+      <path d="M1322 638 L1480 774" stroke="var(--line)" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <path d="M1322 638 L1336 650" stroke="var(--brass)" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <text class="t-small" x="1292" y="740" text-anchor="middle">the inkwell · ask</text>
+    </g>
+  
+    <!-- ======== LAMPLIGHT ========
+         Shadow first (the desk beyond the lamp's reach), then the light
+         itself: pool on the desk, hazy cone, slow rays, floating dust.
+         The cone starts at the mouth of the lamp shade (470, 280) and
+         points 38 degrees down toward the open book. -->
+    <rect x="-2400" y="-2400" width="7000" height="7000" fill="url(#vignette)" pointer-events="none"/>
+    <g class="light" aria-hidden="true">
+      <!-- pool + hazy cone, pre-painted (lamplight/light-*.webp) -->
+      <image id="lightBase" class="cone" x="200" y="100" width="1600" height="1200" preserveAspectRatio="none"/>
+      <!-- six rays from the shade's mouth; one painted ray, reused -->
+      <g transform="translate(470 280) rotate(38) scale(1.5)">
+        <g class="rays">
+          <g transform="rotate(-28) scale(0.941 0.647)" opacity="0.45"><image class="ray" x="0" y="-60" width="720" height="120" preserveAspectRatio="none"/></g>
+          <g transform="rotate(-15) scale(0.971 0.882)" opacity="0.5"><image class="ray b" x="0" y="-60" width="720" height="120" preserveAspectRatio="none"/></g>
+          <g transform="rotate(-5) scale(0.912 0.471)" opacity="0.55"><image class="ray c" x="0" y="-60" width="720" height="120" preserveAspectRatio="none"/></g>
+          <g transform="rotate(6) scale(1.000 1.000)" opacity="0.45"><image class="ray" x="0" y="-60" width="720" height="120" preserveAspectRatio="none"/></g>
+          <g transform="rotate(17) scale(0.941 0.706)" opacity="0.5"><image class="ray b" x="0" y="-60" width="720" height="120" preserveAspectRatio="none"/></g>
+          <g transform="rotate(29) scale(0.882 0.588)" opacity="0.4"><image class="ray c" x="0" y="-60" width="720" height="120" preserveAspectRatio="none"/></g>
+        </g>
+      </g>
+      <g fill="url(#dot)">
+        <circle class="mote" cx="805" cy="413" r="5.2"/>
+        <circle class="mote b" cx="601" cy="389" r="4.3"/>
+        <circle class="mote c" cx="595" cy="379" r="3.4"/>
+        <circle class="mote d" cx="897" cy="420" r="3.6"/>
+        <circle class="mote" cx="728" cy="627" r="3.7"/>
+        <circle class="mote b" cx="669" cy="473" r="6.0"/>
+        <circle class="mote c" cx="910" cy="566" r="6.1"/>
+        <circle class="mote d" cx="561" cy="410" r="4.1"/>
+        <circle class="mote" cx="687" cy="360" r="4.2"/>
+        <circle class="mote b" cx="1128" cy="559" r="5.0"/>
+        <circle class="mote c" cx="954" cy="581" r="4.9"/>
+        <circle class="mote d" cx="636" cy="333" r="3.9"/>
+        <circle class="mote" cx="962" cy="618" r="4.2"/>
+        <circle class="mote b" cx="900" cy="589" r="4.2"/>
+        <circle class="mote c" cx="933" cy="785" r="4.0"/>
+        <circle class="mote d" cx="874" cy="610" r="5.8"/>
+        <circle class="mote" cx="1036" cy="579" r="6.1"/>
+        <circle class="mote b" cx="638" cy="393" r="5.5"/>
+        <circle class="mote c" cx="649" cy="417" r="3.4"/>
+        <circle class="mote d" cx="852" cy="744" r="4.9"/>
+        <circle class="mote" cx="1118" cy="640" r="5.3"/>
+        <circle class="mote b" cx="870" cy="638" r="13.5" opacity=".3"/>
+        <circle class="mote c" cx="865" cy="924" r="13.6" opacity=".3"/>
+        <circle class="mote d" cx="1063" cy="470" r="14.9" opacity=".3"/>
+        <circle class="mote" cx="775" cy="819" r="15.5" opacity=".3"/>
+        <circle class="mote b" cx="740" cy="452" r="14.7" opacity=".3"/>
+      </g>
+      <g fill="#FFF6DA">
+        <g transform="translate(639 406)"><path class="glint" d="M0,-6.7 L1.3,-1.3 L6.7,0 L1.3,1.3 L0,6.7 L-1.3,1.3 L-6.7,0 L-1.3,-1.3 Z"/></g>
+        <g transform="translate(715 385)"><path class="glint b" d="M0,-9.1 L1.8,-1.8 L9.1,0 L1.8,1.8 L0,9.1 L-1.8,1.8 L-9.1,0 L-1.8,-1.8 Z"/></g>
+        <g transform="translate(703 411)"><path class="glint c" d="M0,-7.6 L1.5,-1.5 L7.6,0 L1.5,1.5 L0,7.6 L-1.5,1.5 L-7.6,0 L-1.5,-1.5 Z"/></g>
+        <g transform="translate(1069 545)"><path class="glint" d="M0,-7.8 L1.6,-1.6 L7.8,0 L1.6,1.6 L0,7.8 L-1.6,1.6 L-7.8,0 L-1.6,-1.6 Z"/></g>
+        <g transform="translate(776 658)"><path class="glint b" d="M0,-9.3 L1.9,-1.9 L9.3,0 L1.9,1.9 L0,9.3 L-1.9,1.9 L-9.3,0 L-1.9,-1.9 Z"/></g>
+        <g transform="translate(1019 602)"><path class="glint c" d="M0,-7.7 L1.5,-1.5 L7.7,0 L1.5,1.5 L0,7.7 L-1.5,1.5 L-7.7,0 L-1.5,-1.5 Z"/></g>
+      </g>
+    </g>
+    <!-- The book's words again, ABOVE the light, so the page can glow
+         without washing them out. Clicks pass through to the book. -->
+    <g class="booktext" transform="translate(-30 75)" aria-hidden="true">
+      <g transform="rotate(-1.5 860 470)">
+        <text class="t-chapter" x="582" y="344">chapter i — the hand</text>
+        <text class="t-title" x="880" y="378">Anuradha Verma</text>
+        <text class="t-body" x="880" y="414">builds retrieval systems</text>
+        <text class="t-body" x="880" y="440">and language-model applications</text>
+        <text class="t-label" x="880" y="496">python · c++ · rag · embeddings</text>
+        <text class="t-label" x="880" y="520">final year, computer science</text>
+        <text class="t-label" x="880" y="558" fill="var(--accent)">open to ai/ml roles, june 2027</text>
+      </g>
+    </g>
+    <!-- ---------- THE LAMP : a brass tulip lamp, the one thing on the
+         desk drawn from the side, standing at the back-left and leaning
+         its glass shade toward the book. Drawn in its own small units and
+         scaled up 1.5x; the shade's mouth lands at (470, 280). ---------- -->
+    <g class="obj" id="oLamp" transform="translate(101 95.5) scale(1.5)" tabindex="0" role="button" aria-label="The lamp. Switch between parchment and ink.">
+      <circle class="halo f-brass" cx="172" cy="126" r="128"/>
+      <rect class="focus-ring" x="48" y="18" width="266" height="214" rx="8" style="stroke-width:2"/>
+      <ellipse cx="116" cy="206" rx="66" ry="16" fill="url(#lampshadow)"/>
+      <ellipse cx="112" cy="200" rx="46" ry="12" fill="var(--brassd)"/>
+      <ellipse cx="112" cy="196" rx="46" ry="12" fill="url(#brassG)"/>
+      <ellipse cx="112" cy="190" rx="20" ry="8" fill="url(#brassG)"/>
+      <ellipse cx="112" cy="187" rx="9" ry="4" fill="var(--brassl)" opacity=".7"/>
+      <path d="M112 188 C104 148 82 104 96 66 C110 30 176 28 206 66" fill="none" stroke="var(--brassd)" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M112 188 C104 148 82 104 96 66 C110 30 176 28 206 66" fill="none" stroke="url(#brassG)" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M108 176 C101 142 85 104 97 72" fill="none" stroke="var(--brassl)" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+      <circle class="bloom light" cx="232" cy="104" r="118" fill="url(#glow)"/>
+      <g transform="translate(208 70) rotate(-35)">
+        <ellipse cx="0" cy="2" rx="9" ry="5" fill="url(#brassG)"/>
+        <rect x="-4" y="-4" width="8" height="7" rx="2" fill="var(--brassd)"/>
+        <path d="M-9,5 C-13,20 -28,38 -35,55 Q-30,63 -22,58 Q-15,67 -7,60 Q0,68 7,60 Q15,67 22,58 Q30,63 35,55 C28,38 13,20 9,5 Z"
+              fill="url(#glass)" stroke="#E7C98A" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M-4,10 C-7,24 -14,40 -18,54" fill="none" stroke="#FFFFFF" stroke-width="1.3" opacity=".55" stroke-linecap="round"/>
+        <path d="M5,12 C8,26 14,40 17,52" fill="none" stroke="#E2B865" stroke-width="1" opacity=".45" stroke-linecap="round"/>
+        <ellipse cx="0" cy="40" rx="11" ry="13" fill="#FFF6DC"/>
+        <ellipse class="light" cx="0" cy="42" rx="20" ry="18" fill="url(#glow)"/>
+      </g>
+      <text class="t-small" x="112" y="232" text-anchor="middle" style="font-size:7.4px">the lamp</text>
     </g>
   </g>
 </svg>
@@ -294,6 +543,7 @@ footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace
     <p class="lede">I build retrieval systems and language-model applications — mostly in Python, mostly concerned with getting the right passage in front of the model before it says anything.</p>
     <p>Final-year computer science at Chandigarh University, graduating June 2027. I have a campus offer in hand, and I am looking for AI/ML engineering work that goes deeper: retrieval, evaluation, and the unglamorous plumbing that decides whether an LLM application is useful or merely impressive.</p>
     <p>Open to internships from January 2027 and full-time roles from June 2027.</p>
+    <p>Or skip the reading: <button class="asklink" data-goto="ink">ask the inkwell</button> — it searches my notes and shows you which ones it used.</p>
   </section>
 
   <section id="works">
@@ -350,28 +600,41 @@ footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace
       <li><a href="https://github.com/anuradha1304">github</a></li>
       <li><a href="https://linkedin.com/in/anuradhaverma13">linkedin</a></li>
       <li><a href="https://codolio.com/profile/anuradha1304">codolio</a></li>
-      <li><a href="mailto:REPLACE-WITH-YOUR-EMAIL">email</a></li>
+      <li><a href="mailto:anuradhav1305@gmail.com">anuradhav1305@gmail.com</a></li>
     </ul>
-    <p class="note">Replace REPLACE-WITH-YOUR-EMAIL in the markup with your real address before sharing this link.</p>
   </section>
 
   <footer>Written and built by hand, 2026. No frameworks were harmed.</footer>
 </div>
 </main>
 
+<div id="ask" aria-label="Ask about my work" role="region">
+  <p class="kicker">the inkwell — ask my notes</p>
+  <form id="askForm" role="search" novalidate>
+    <label for="askInput" class="sr-only">Ask a question about Anuradha's work</label>
+    <input id="askInput" type="search" placeholder="ask about my work…" autocomplete="off" maxlength="200">
+    <button type="submit">ask</button>
+  </form>
+  <p id="askStatus" role="status"></p>
+  <div id="askSuggest" aria-label="Suggested questions"></div>
+  <div id="askResults" aria-live="polite"></div>
+</div>
+
 <nav id="nav" aria-label="Sections">
   <button data-stop="desk" aria-current="true">the desk</button>
   <button data-stop="book">the book</button>
   <button data-stop="cards">the works</button>
-  <button data-stop="ink">the inkwell</button>
   <button data-stop="ledger">the ledger</button>
   <button data-stop="letter">letters</button>
+  <button data-stop="ink">the inkwell</button>
   <button id="btnLamp">the lamp</button>
 </nav>
 
 <script>
 (function () {
   "use strict";
+
+  var reduced = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
 
   var svg    = document.getElementById("scene");
   var hero   = document.getElementById("hero");
@@ -388,15 +651,18 @@ footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace
      The open book is the only thing wide enough to need one — on a
      phone we frame its right-hand page, which is where the words are. */
   var VIEWS = {
-    desk:   { x: 775,  y: 520, scale: 0.68 },
-    book:   { x: 880,  y: 455, scale: 1.45, nx: 1012, ny: 450 },
-    cards:  { x: 300,  y: 672, scale: 1.70 },
-    ink:    { x: 1250, y: 520, scale: 1.50 },
-    ledger: { x: 800,  y: 806, scale: 1.65 },
-    letter: { x: 1270, y: 232, scale: 1.90 }
+    desk:   { x: 830,  y: 445, scale: 0.80 },
+    book:   { x: 845,  y: 540, scale: 1.45, nx: 982, ny: 530 },
+    cards:  { x: 340,  y: 552, scale: 1.70 },
+    ledger: { x: 790,  y: 192, scale: 1.70 },
+    letter: { x: 1258, y: 236, scale: 1.85 },
+    /* off-centre on purpose: the search panel opens on the left, so the
+       camera parks the inkwell in the right half of the screen. On a
+       phone the panel is a bottom sheet, so the inkwell goes up instead. */
+    ink:    { x: 1150, y: 650, scale: 1.50, nx: 1320, ny: 820 }
   };
-  var STOPS_WIDE   = ["desk", "book", "cards", "ink", "ledger", "letter"];
-  var STOPS_NARROW = ["book", "cards", "ink", "ledger", "letter"];
+  var STOPS_WIDE   = ["desk", "book", "cards", "ledger", "letter", "ink"];
+  var STOPS_NARROW = ["book", "cards", "ledger", "letter", "ink"];
   var STOPS = STOPS_WIDE;
   var scaleMul = 1, centreYFrac = 0.5, narrow = false;
 
@@ -501,8 +767,55 @@ footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace
     return i < 0 ? 0 : i;
   }
 
+  /* The browser's own scroll-behavior:smooth runs for a fixed, short
+     time whatever the distance, so a jump of three thousand pixels
+     arrives as a lurch. This tweens it ourselves instead: the duration
+     grows with the distance, and easeInOutCubic means the camera pulls
+     away and settles rather than starting and stopping at full speed. */
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  var tween = null;
+
+  function cancelTween() {
+    if (tween) { cancelAnimationFrame(tween); tween = null; }
+  }
+
+  function smoothScrollTo(targetY) {
+    cancelTween();
+    var startY = window.scrollY;
+    var dist   = targetY - startY;
+    if (Math.abs(dist) < 2) return;
+    if (reduced) { window.scrollTo(0, targetY); return; }
+
+    /* ~0.6ms per pixel, clamped at both ends: short hops stay brisk,
+       long ones stay watchable instead of crawling. */
+    var dur = Math.min(2200, Math.max(850, Math.abs(dist) * 0.6));
+    var t0  = null;
+
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      window.scrollTo(0, startY + dist * easeInOutCubic(p));
+      tween = p < 1 ? requestAnimationFrame(step) : null;
+    }
+    tween = requestAnimationFrame(step);
+  }
+
+  /* If the visitor touches the scroll themselves mid-flight, they win.
+     Fighting a user's own scroll input is the fastest way to make a
+     page feel broken. */
+  ["wheel", "touchstart", "pointerdown"].forEach(function (ev) {
+    window.addEventListener(ev, cancelTween, { passive: true });
+  });
+  window.addEventListener("keydown", function (e) {
+    if (e.key.indexOf("Arrow") === 0 || e.key === "PageDown" || e.key === "PageUp" ||
+        e.key === "Home" || e.key === "End" || e.key === " ") cancelTween();
+  });
+
   function goToStop(name) {
-    window.scrollTo({ top: scrollYForStop(stopIndex(name)), behavior: "smooth" });
+    smoothScrollTo(scrollYForStop(stopIndex(name)));
   }
 
   /* =============================================================
@@ -526,7 +839,6 @@ footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace
      ============================================================= */
 
   var hasPointer = window.matchMedia("(pointer:fine)").matches;
-  var reduced    = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
 
   if (hasPointer) {
     document.body.classList.add("has-pointer");
@@ -570,16 +882,21 @@ footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace
     }
 
     (function frame() {
-      rx += (mx - rx) * 0.15;
-      ry += (my - ry) * 0.15;
+      /* Fraction of the remaining gap closed each frame. Higher is
+         snappier: 0.15 trailed noticeably, 0.32 keeps the sense of
+         weight without feeling like lag. */
+      rx += (mx - rx) * 0.32;
+      ry += (my - ry) * 0.32;
       nib.style.transform  = "translate(" + mx + "px," + my + "px)";
       ring.style.transform = "translate(" + rx + "px," + ry + "px)";
       requestAnimationFrame(frame);
     })();
 
-    document.querySelectorAll(".obj, #nav button, a").forEach(function (el) {
-      el.addEventListener("mouseenter", function () { ring.classList.add("wide"); });
-      el.addEventListener("mouseleave", function () { ring.classList.remove("wide"); });
+    /* One listener on the document instead of one per element, so
+       buttons created later (search results, suggestions) get the
+       hover effect too without anyone remembering to wire them up. */
+    document.addEventListener("mouseover", function (e) {
+      ring.classList.toggle("wide", !!e.target.closest(".obj, button, a, input"));
     });
   }
 
@@ -602,6 +919,9 @@ footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace
       b.setAttribute("aria-current", b.dataset.stop === name ? "true" : "false");
     });
     announce.textContent = "Viewing " + name;
+    var atInk = name === "ink";
+    askPanel.classList.toggle("open", atInk);
+    if (atInk) loadIndex().catch(function () {});   /* small file: prefetch */
   }
 
   navButtons.forEach(function (b) {
@@ -618,12 +938,13 @@ footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace
   });
 
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") goToStop(STOPS[0]);
+    if (e.key === "Escape" && e.target.tagName !== "INPUT") goToStop(STOPS[0]);
   });
 
   function toggleLamp() {
     var next = document.documentElement.getAttribute("data-theme") === "ink" ? "parchment" : "ink";
     document.documentElement.setAttribute("data-theme", next);
+    setLight();   /* swap to the light painted for this theme */
     try { localStorage.setItem("desk-theme", next); } catch (err) {}
     announce.textContent = next === "ink" ? "Lamp out" : "Lamp lit";
   }
@@ -641,7 +962,220 @@ footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace
   } catch (err) {}
 
   /* =============================================================
-     8. START
+     8. THE INKWELL — search over my own notes
+     ============================================================= */
+
+  var askPanel   = document.getElementById("ask");
+  var askForm    = document.getElementById("askForm");
+  var askInput   = document.getElementById("askInput");
+  var askStatus  = document.getElementById("askStatus");
+  var askSuggest = document.getElementById("askSuggest");
+  var askResults = document.getElementById("askResults");
+
+  var TOP_K = 3;
+  /* Below this similarity, we say "nothing matches" rather than show
+     three weak results. A guess until real questions are tried —
+     tune it once the ledger has test questions. */
+  var MIN_SCORE = 0.55;
+
+  var INDEX = null, VECS = [], SUGG = [];
+
+  /* Turn one base64 int8 vector back into floats, and renormalize.
+     Rounding to bytes nudges the length slightly off 1, and a dot
+     product is only cosine similarity when both lengths are 1. */
+  function decode(b64) {
+    var bin = atob(b64), v = new Float32Array(bin.length), norm = 0;
+    for (var i = 0; i < bin.length; i++) {
+      var b = bin.charCodeAt(i);
+      if (b > 127) b -= 256;               /* unsigned byte -> signed */
+      v[i] = b / 127;
+      norm += v[i] * v[i];
+    }
+    norm = Math.sqrt(norm) || 1;
+    for (i = 0; i < v.length; i++) v[i] /= norm;
+    return v;
+  }
+
+  function dot(a, b) {
+    var s = 0;
+    for (var i = 0; i < a.length; i++) s += a[i] * b[i];
+    return s;
+  }
+
+  var indexPromise = null;
+  function loadIndex() {
+    if (!indexPromise) {
+      indexPromise = fetch("search-index.json")
+        .then(function (r) { if (!r.ok) throw new Error("index " + r.status); return r.json(); })
+        .then(function (j) {
+          INDEX = j;
+          VECS  = j.chunks.map(function (c) { return decode(c.v); });
+          SUGG  = (j.suggestions || []).map(function (s) { return { q: s.q, v: decode(s.v) }; });
+          renderSuggestions();
+          return j;
+        })
+        .catch(function (e) { indexPromise = null; throw e; });
+    }
+    return indexPromise;
+  }
+
+  /* The query model: the same bge-small the notes were embedded
+     with, compiled to run in the browser. Loaded only when someone
+     focuses the box or asks, never on page load — 30MB is far too
+     much to make every visitor pay for. CLS pooling and normalize
+     must match what sentence-transformers did at build time, or the
+     two sets of numbers are not comparable. */
+  var modelPromise = null;
+  function loadModel() {
+    if (!modelPromise) {
+      setStatus("fetching the ink — a one-time download of about 30 MB…");
+      modelPromise = import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3")
+        .then(function (m) {
+          return m.pipeline("feature-extraction", "Xenova/bge-small-en-v1.5", { dtype: "q8" });
+        })
+        .then(function (ex) { setStatus(""); return ex; })
+        .catch(function (e) { modelPromise = null; throw e; });
+    }
+    return modelPromise;
+  }
+
+  async function embedQuery(q) {
+    var ex  = await loadModel();
+    var out = await ex(INDEX.query_prefix + q, { pooling: "cls", normalize: true });
+    return out.data;
+  }
+
+  function rank(qv) {
+    return VECS
+      .map(function (v, i) { return { i: i, s: dot(qv, v) }; })
+      .sort(function (a, b) { return b.s - a.s; })
+      .slice(0, TOP_K);
+  }
+
+  function setStatus(t) { askStatus.textContent = t; }
+
+  /* Everything below is built with textContent, never innerHTML.
+     The query is typed by a stranger, and echoing it back through
+     innerHTML would let anyone inject markup into the page. */
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function renderSuggestions() {
+    askSuggest.textContent = "";
+    SUGG.forEach(function (s) {
+      var b = el("button", "sugg", s.q);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        askInput.value = s.q;
+        ask(s.q, s.v);
+      });
+      askSuggest.appendChild(b);
+    });
+  }
+
+  function render(hits, embedMs, searchMs, wasSuggestion) {
+    askResults.textContent = "";
+    if (!hits.length || hits[0].s < MIN_SCORE) {
+      askResults.appendChild(el("p", "empty",
+        "Nothing in my notes answers that closely. Try one of the questions above, or write to me — the address is in the letter."));
+      return;
+    }
+    var how = wasSuggestion ? "pre-computed" : "embedded in " + Math.round(embedMs) + " ms";
+    askResults.appendChild(el("p", "meta",
+      hits.length + " closest notes · " + how + " · searched " + VECS.length +
+      " notes in " + searchMs.toFixed(1) + " ms"));
+
+    hits.forEach(function (h) {
+      var c = INDEX.chunks[h.i];
+      var art = el("article", "hit");
+      art.appendChild(el("h4", null, c.doc + " — " + c.heading));
+      art.appendChild(el("p", null, c.text));
+      var sc  = el("div", "score");
+      var bar = el("span", "bar");
+      var fill = document.createElement("i");
+      fill.style.width = Math.max(0, Math.min(100, h.s * 100)) + "%";
+      bar.appendChild(fill);
+      sc.appendChild(bar);
+      sc.appendChild(el("span", null, "match " + h.s.toFixed(3) + " · " + c.source));
+      art.appendChild(sc);
+      askResults.appendChild(art);
+    });
+  }
+
+  async function ask(q, precomputed) {
+    q = (q || "").trim();
+    if (!q) {
+      setStatus("write a question first — or pick one below.");
+      askInput.focus();
+      return;
+    }
+    try {
+      await loadIndex();
+    } catch (e) {
+      setStatus("the notes would not load. refresh the page and try again.");
+      return;
+    }
+    try {
+      var t0 = performance.now();
+      var qv = precomputed || await embedQuery(q);
+      var t1 = performance.now();
+      var hits = rank(qv);
+      var t2 = performance.now();
+      setStatus("");
+      render(hits, t1 - t0, t2 - t1, !!precomputed);
+    } catch (e) {
+      /* The model comes from a CDN and can fail: offline, blocked,
+         a slow phone giving up. Suggestions never need it, so point
+         there rather than leaving a dead box. */
+      setStatus("the ink won't flow right now — the search model didn't load. the suggested questions still work.");
+    }
+  }
+
+  askForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    ask(askInput.value);
+  });
+  askInput.addEventListener("focus", function () { loadModel().catch(function () {}); });
+  askInput.addEventListener("input", function () {
+    if (askInput.value.trim()) setStatus("");
+  });
+
+  document.querySelectorAll("[data-goto]").forEach(function (b) {
+    b.addEventListener("click", function () { goToStop(b.dataset.goto); });
+  });
+
+  /* =============================================================
+     LAMPLIGHT — painted ahead of time, shipped as images
+     Soft light needs blur, and blur redrawn every frame inside a
+     moving camera made the page crawl. Painting it in the browser
+     with a canvas also failed on browsers and privacy settings that
+     block canvas read-back, leaving no light at all. So the light is
+     painted once, ahead of time (bake.py), saved in lamplight/, and
+     the page just shows the image that matches the theme.
+     ============================================================= */
+
+  var lightBase = document.getElementById("lightBase");
+
+  function setLight() {
+    var t = document.documentElement.getAttribute("data-theme") === "ink" ? "ink" : "parchment";
+    lightBase.setAttribute("href", "lamplight/light-" + t + ".webp");
+    document.querySelectorAll("image.ray").forEach(function (im) {
+      im.setAttribute("href", "lamplight/ray-" + t + ".webp");
+    });
+  }
+
+  /* The book's words only turn to dark ink (ink theme) once the light
+     has actually arrived. If the image never loads, they stay light and
+     readable on the unlit page instead of vanishing dark-on-dark. */
+  lightBase.addEventListener("load",  function () { document.documentElement.classList.add("lit"); });
+  lightBase.addEventListener("error", function () { document.documentElement.classList.remove("lit"); });
+
+  /* =============================================================
+     9. START
      ============================================================= */
 
   function layout() {
@@ -650,6 +1184,7 @@ footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace
     cameraFromScroll();
   }
 
+  setLight();
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", layout);
   layout();
