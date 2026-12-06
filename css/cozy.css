@@ -1,0 +1,107 @@
+/* cozy.css — the small living things on the desk: coffee steam, the letter
+   that opens itself, the cat on the ledger, the page that turns, and the
+   sound switch. Everything that moves animates transform or opacity, all
+   of it pauses while the camera travels (html.moving, set by cozy.js) so
+   the camera gets every frame, and all of it stops for reduce-motion. */
+
+:root{
+  --steam:#FFFFFF; --cup-line:#B9A57F;
+  --fur:#9B9083; --fur-d:#5E554B; --fur-l:#E6DBC8; --cat-line:#463E36;
+  --ear:#C9A69A; --nose:#B98476; --eye:#D9A441;
+  --turn:#F8F2E2; --por1:#FFFBF2; --por2:#F1E7D3; --por3:#D9CBB0;
+}
+html[data-theme="ink"]{
+  --steam:#F7EBD3; --cup-line:#8F7D5C;
+  --fur:#8A7F73; --fur-d:#4A433B; --fur-l:#CFC3AE; --cat-line:#2A241E;
+  --turn:#D8C394; --por1:#C9BCA3; --por2:#A89B84; --por3:#776C5A;
+}
+
+/* while the camera is travelling, everything else holds still */
+html.moving #scene *{animation-play-state:paused!important}
+/* the cat's little motions cost frames even when paused, so they stop
+   outright and start again when the camera settles */
+html.moving #cat *{animation:none!important}
+
+/* ---------- coffee ---------- */
+#coffee{cursor:pointer}
+#coffee:focus{outline:none}
+.wisp{opacity:0}
+#coffee .ripple{opacity:0;transform-box:fill-box;transform-origin:center}
+#coffee .surface{transform-box:fill-box;transform-origin:center}
+
+/* ---------- the book's turning page ---------- */
+#turnPage{pointer-events:none}
+
+/* ---------- the letter ---------- */
+#oSeal .flap{transform-box:fill-box;transform-origin:50% 0;
+  transition:transform .9s cubic-bezier(.6,0,.2,1) .55s}
+#oSeal .sealL,#oSeal .sealR{transform-box:fill-box;transform-origin:50% 50%;
+  transition:transform .6s ease,opacity .6s ease}
+#oSeal .letterPaper{transform:translateY(200px);
+  transition:transform 1.3s cubic-bezier(.3,.7,.2,1) 1.25s}
+#oSeal .hand{stroke-dasharray:420;stroke-dashoffset:420;transition:stroke-dashoffset 2.2s ease 2.3s}
+#oSeal .ltxt{opacity:0;transition:opacity .9s ease 2.4s}
+#oSeal.open .flap{transform:scaleY(-1)}
+#oSeal.open .sealL{transform:translate(-16px,10px) rotate(-28deg);opacity:0}
+#oSeal.open .sealR{transform:translate(16px,10px) rotate(28deg);opacity:0}
+#oSeal.open .letterPaper{transform:translateY(0)}
+#oSeal.open .hand{stroke-dashoffset:0}
+#oSeal.open .ltxt{opacity:1}
+#oSeal .letterPaper a text{fill:var(--accent);text-decoration:underline}
+#oSeal:not(.open) .flap,#oSeal:not(.open) .letterPaper,#oSeal:not(.open) .hand,#oSeal:not(.open) .ltxt{transition-delay:0s;transition-duration:.45s}
+
+/* ---------- the cat ---------- */
+#cat{cursor:pointer}
+#cat .cat-ol{stroke:var(--cat-line);stroke-width:1.4;stroke-opacity:.55}
+#cat .blink path:last-child{display:none}
+#cat.blinking .blink path:last-child{display:inline}
+#cat .breath,#cat .tail,#cat .earL,#cat .earR,#cat .z,#cat .prr,#cat .head,#cat .blink{transform-box:fill-box}
+#cat .breath{transform-origin:50% 60%}
+#cat .tail{transform-origin:85% 0%}
+#cat .earL{transform-origin:70% 100%}
+#cat .earR{transform-origin:30% 100%}
+#cat .head{transform-origin:70% 80%;transition:transform .6s cubic-bezier(.3,.7,.2,1)}
+#cat.awake .head{transform:translate(-2px,-5px) rotate(-5deg)}
+#cat .eyesOpen{opacity:0;transition:opacity .3s}
+#cat .eyesShut{opacity:1;transition:opacity .3s}
+#cat.awake .eyesOpen{opacity:1}
+#cat.awake .eyesShut{opacity:0}
+#cat .blink{transform-origin:50% 0;transform:scaleY(0)}
+#cat .z,#cat .prr{opacity:0;font-family:"EB Garamond",serif;font-style:italic;fill:var(--accent)}
+#cat.awake .zs{visibility:hidden}
+
+/* ---------- sound switch ---------- */
+#btnSound[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+
+@media (prefers-reduced-motion:no-preference){
+  .wisp{animation:steamrise 6s cubic-bezier(.35,.1,.4,1) infinite}
+  #coffee.sip .ripple{animation:ripple 1.4s ease-out}
+  #coffee.sip .ripple.r2{animation-delay:.25s}
+  #coffee.sip .surface{animation:slosh 1.2s ease-out}
+  #cat .breath{animation:catbreath 4.2s ease-in-out infinite}
+  #cat .tail{animation:tailflick 7s ease-in-out infinite}
+  #cat .earL{animation:twitch 9s ease-in-out infinite}
+  #cat .earR{animation:twitch 11s ease-in-out infinite -4s}
+  #cat .z{animation:zz 4.2s ease-in-out infinite}
+  #cat .z:nth-of-type(2){animation-delay:1.4s}
+  #cat .z:nth-of-type(3){animation-delay:2.8s}
+  #cat.awake .breath{animation-duration:2.6s}
+  #cat.awake .tail{animation:tailcurl 2.4s ease-in-out infinite}
+  #cat.blinking .blink{animation:slowblink 1.5s ease-in-out}
+  #cat.purr .prr{animation:prr 1.8s ease-out}
+}
+@keyframes steamrise{
+  0%  {transform:translate(0,30px) scale(.8,.7);opacity:0}
+  20% {opacity:.9}
+  70% {opacity:.55}
+  100%{transform:translate(0,-34px) scale(1.15,1.05) skewX(6deg);opacity:0}
+}
+@keyframes ripple{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(3.2)}}
+@keyframes slosh{0%{transform:scale(1)}15%{transform:scale(.94) rotate(-6deg)}40%{transform:scale(1.03) rotate(3deg)}70%{transform:rotate(-1deg)}100%{transform:none}}
+@keyframes catbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.025,1.04)}}
+@keyframes tailflick{0%,66%,100%{transform:rotate(0)}72%{transform:rotate(-5deg)}79%{transform:rotate(3deg)}86%{transform:rotate(-1.5deg)}}
+@keyframes tailcurl{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
+@keyframes twitch{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-12deg)}96%{transform:rotate(5deg)}}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}25%{opacity:.8}100%{opacity:0;transform:translate(12px,-36px)}}
+@keyframes slowblink{0%,100%{transform:scaleY(0)}35%,60%{transform:scaleY(1)}}
+@keyframes prr{0%{opacity:0;transform:translate(0,4px)}25%{opacity:.9}100%{opacity:0;transform:translate(-6px,-26px)}}
