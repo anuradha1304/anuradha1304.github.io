@@ -171,6 +171,14 @@ footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace
 .bar{flex:0 0 72px;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--accent)}
 #ask .empty{font-size:15px;line-height:1.6;color:var(--ink-soft);margin:12px 0 4px}
+#ask .answer{border-left:2px solid var(--accent);padding:2px 0 2px 12px;margin:14px 0 6px}
+#ask .answer-text{font-family:"EB Garamond",serif;font-size:17px;line-height:1.6;color:var(--ink);margin:0 0 6px}
+#ask .answer-meta{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-soft);margin:0}
+.cite{font-family:"JetBrains Mono",monospace;font-size:10px;vertical-align:super;line-height:0;
+  color:var(--accent);background:none;border:none;padding:0 1px;cursor:pointer}
+.cite:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.hit h4 .num{font-family:"JetBrains Mono",monospace;font-size:11px;font-style:normal;color:var(--accent);margin-right:6px}
+.hit.flash h4{color:var(--accent);transition:color .3s}
 .asklink{font:inherit;color:var(--accent);background:none;border:none;padding:0;
   text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 @media (max-width:699px){
@@ -973,6 +981,10 @@ html.lit[data-theme="ink"] .booktext .rule{stroke:#8A7048}
   var askResults = document.getElementById("askResults");
 
   var TOP_K = 3;
+
+  /* The Cloudflare Worker that writes answers (chunk 5). Leave it empty
+     and the inkwell simply shows the closest notes, as before. */
+  var ANSWER_URL = "https://inkwell.anuradhav1305.workers.dev/";
   /* Below this similarity, we say "nothing matches" rather than show
      three weak results. A guess until real questions are tried —
      tune it once the ledger has test questions. */
@@ -1089,10 +1101,14 @@ html.lit[data-theme="ink"] .booktext .rule{stroke:#8A7048}
       hits.length + " closest notes · " + how + " · searched " + VECS.length +
       " notes in " + searchMs.toFixed(1) + " ms"));
 
-    hits.forEach(function (h) {
+    hits.forEach(function (h, n) {
       var c = INDEX.chunks[h.i];
       var art = el("article", "hit");
-      art.appendChild(el("h4", null, c.doc + " — " + c.heading));
+      art.id = "hit-" + (n + 1);
+      var h4 = el("h4");
+      h4.appendChild(el("span", "num", "[" + (n + 1) + "]"));
+      h4.appendChild(document.createTextNode(c.doc + " — " + c.heading));
+      art.appendChild(h4);
       art.appendChild(el("p", null, c.text));
       var sc  = el("div", "score");
       var bar = el("span", "bar");
@@ -1104,6 +1120,102 @@ html.lit[data-theme="ink"] .booktext .rule{stroke:#8A7048}
       art.appendChild(sc);
       askResults.appendChild(art);
     });
+  }
+
+  /* ---------- the written answer (chunk 5) ---------- */
+
+  var askToken = 0;                 /* bumps on every question, so a slow
+                                       answer can't land on a newer one */
+  var answerCache = {};             /* same question twice = one model call */
+
+  function passagesFor(hits) {
+    return hits.map(function (h) {
+      var c = INDEX.chunks[h.i];
+      return { title: c.doc + " — " + c.heading, text: c.text };
+    });
+  }
+
+  function flashHit(n) {
+    var hit = document.getElementById("hit-" + n);
+    if (!hit) return;
+    hit.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+    hit.classList.add("flash");
+    setTimeout(function () { hit.classList.remove("flash"); }, 1400);
+  }
+
+  /* Write the answer like a quill: text appears a few letters at a time,
+     and every [n] becomes a small button that jumps to note n. Built with
+     text nodes, never innerHTML: the answer comes from a model and is
+     treated as untrusted text. */
+  function quill(target, text, maxCite) {
+    var parts = text.split(/(\[\d+\])/);
+    return new Promise(function (done) {
+      var i = 0;
+      function next() {
+        if (i >= parts.length) return done();
+        var part = parts[i++];
+        var m = /^\[(\d+)\]$/.exec(part);
+        if (m && +m[1] >= 1 && +m[1] <= maxCite) {
+          var b = el("button", "cite", m[1]);
+          b.type = "button";
+          b.setAttribute("aria-label", "Show note " + m[1]);
+          b.addEventListener("click", function () { flashHit(+m[1]); });
+          target.appendChild(b);
+          return next();
+        }
+        if (!part) return next();
+        var node = document.createTextNode("");
+        target.appendChild(node);
+        if (reduced) { node.data = part; return next(); }
+        var k = 0;
+        (function type() {
+          k = Math.min(part.length, k + 3);
+          node.data = part.slice(0, k);
+          if (k < part.length) setTimeout(type, 16); else next();
+        })();
+      }
+      next();
+    });
+  }
+
+  async function writeAnswer(q, hits, token) {
+    if (!ANSWER_URL) return;
+    var box  = el("div", "answer");
+    var text = el("p", "answer-text");
+    var meta = el("p", "answer-meta", "the quill is writing…");
+    box.appendChild(text);
+    box.appendChild(meta);
+    askResults.insertBefore(box, askResults.firstChild);
+
+    var key = q.toLowerCase();
+    var t0 = performance.now();
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 20000);
+    try {
+      var data = answerCache[key];
+      if (!data) {
+        var r = await fetch(ANSWER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: q, passages: passagesFor(hits) }),
+          signal: ctrl.signal
+        });
+        data = await r.json();
+        if (!r.ok || !data.answer) throw new Error(data.error || ("status " + r.status));
+        answerCache[key] = data;
+      }
+      if (token !== askToken) return;
+      meta.textContent = "written by " + data.model + " in " +
+        Math.round(performance.now() - t0) + " ms, using only the notes below";
+      await quill(text, data.answer, hits.length);
+    } catch (e) {
+      if (token !== askToken) return;
+      /* No answer is fine: the notes below still answer the question. */
+      text.textContent = "";
+      meta.textContent = "the quill is resting just now — here are the closest notes instead.";
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   async function ask(q, precomputed) {
@@ -1126,7 +1238,9 @@ html.lit[data-theme="ink"] .booktext .rule{stroke:#8A7048}
       var hits = rank(qv);
       var t2 = performance.now();
       setStatus("");
+      var token = ++askToken;
       render(hits, t1 - t0, t2 - t1, !!precomputed);
+      if (hits.length && hits[0].s >= MIN_SCORE) writeAnswer(q, hits, token);
     } catch (e) {
       /* The model comes from a CDN and can fail: offline, blocked,
          a slow phone giving up. Suggestions never need it, so point
