@@ -1,0 +1,255 @@
+[
+ {
+  "q": "What does Anuradha work on?",
+  "expect": [
+   "01-who.md#What I do"
+  ],
+  "kind": "recruiter"
+ },
+ {
+  "q": "Where does she study?",
+  "expect": [
+   "01-who.md#Education"
+  ],
+  "kind": "direct"
+ },
+ {
+  "q": "When does she graduate?",
+  "expect": [
+   "01-who.md#Education"
+  ],
+  "kind": "direct"
+ },
+ {
+  "q": "Can she start an internship in January?",
+  "expect": [
+   "01-who.md#Availability"
+  ],
+  "kind": "recruiter"
+ },
+ {
+  "q": "Is she willing to relocate?",
+  "expect": [
+   "01-who.md#Where I am"
+  ],
+  "kind": "direct"
+ },
+ {
+  "q": "Can she work remotely?",
+  "expect": [
+   "01-who.md#Where I am"
+  ],
+  "kind": "paraphrase"
+ },
+ {
+  "q": "What kind of roles is she looking for?",
+  "expect": [
+   "01-who.md#What kind of work I want",
+   "01-who.md#Availability"
+  ],
+  "kind": "recruiter"
+ },
+ {
+  "q": "What is DocTalk?",
+  "expect": [
+   "02-doctalk.md#What DocTalk is"
+  ],
+  "kind": "direct"
+ },
+ {
+  "q": "How fast does DocTalk answer?",
+  "expect": [
+   "02-doctalk.md#How DocTalk performs"
+  ],
+  "kind": "direct"
+ },
+ {
+  "q": "How long a PDF can her RAG bot handle?",
+  "expect": [
+   "02-doctalk.md#How DocTalk performs"
+  ],
+  "kind": "paraphrase"
+ },
+ {
+  "q": "How does the PDF question-answering project find the relevant passages?",
+  "expect": [
+   "02-doctalk.md#How DocTalk is built"
+  ],
+  "kind": "paraphrase"
+ },
+ {
+  "q": "Has she built a retrieval pipeline end to end?",
+  "expect": [
+   "05-skills.md#Retrieval and LLM work",
+   "02-doctalk.md#How DocTalk is built"
+  ],
+  "kind": "recruiter"
+ },
+ {
+  "q": "Which dataset did the delivery delay project use?",
+  "expect": [
+   "03-delivery-diagnostic.md#What the Delivery Delay Diagnostic is"
+  ],
+  "kind": "direct"
+ },
+ {
+  "q": "How many orders were analysed?",
+  "expect": [
+   "03-delivery-diagnostic.md#What the Delivery Delay Diagnostic is"
+  ],
+  "kind": "paraphrase"
+ },
+ {
+  "q": "What did she learn from the e-commerce analysis?",
+  "expect": [
+   "03-delivery-diagnostic.md#What I learned from the Olist project"
+  ],
+  "kind": "paraphrase"
+ },
+ {
+  "q": "What tools power the delivery delay dashboard?",
+  "expect": [
+   "03-delivery-diagnostic.md#How the Delivery Delay Diagnostic is built"
+  ],
+  "kind": "direct"
+ },
+ {
+  "q": "Has she used a language model to classify customer reviews?",
+  "expect": [
+   "03-delivery-diagnostic.md#How the Delivery Delay Diagnostic is built"
+  ],
+  "kind": "recruiter"
+ },
+ {
+  "q": "Can drishti be fooled by a photograph?",
+  "expect": [
+   "04-drishti.md#What drishti is"
+  ],
+  "kind": "direct"
+ },
+ {
+  "q": "Does the face recognition app need an internet connection?",
+  "expect": [
+   "04-drishti.md#What drishti is",
+   "04-drishti.md#How drishti is built"
+  ],
+  "kind": "paraphrase"
+ },
+ {
+  "q": "Was drishti a solo project?",
+  "expect": [
+   "04-drishti.md#Who built drishti"
+  ],
+  "kind": "paraphrase"
+ },
+ {
+  "q": "Where is the code for drishti?",
+  "expect": [
+   "04-drishti.md#Where to find drishti"
+  ],
+  "kind": "direct"
+ },
+ {
+  "q": "What programming languages does she know?",
+  "expect": [
+   "05-skills.md#Programming languages"
+  ],
+  "kind": "recruiter"
+ },
+ {
+  "q": "Is she good at competitive programming?",
+  "expect": [
+   "05-skills.md#Algorithms and problem solving",
+   "05-skills.md#Programming languages"
+  ],
+  "kind": "recruiter"
+ },
+ {
+  "q": "Does she know SQL?",
+  "expect": [
+   "05-skills.md#Data work",
+   "03-delivery-diagnostic.md#How the Delivery Delay Diagnostic is built"
+  ],
+  "kind": "recruiter"
+ },
+ {
+  "q": "Has she worked with on-device machine learning?",
+  "expect": [
+   "05-skills.md#Machine learning",
+   "04-drishti.md#How drishti is built"
+  ],
+  "kind": "recruiter"
+ },
+ {
+  "q": "Has she contributed to open source?",
+  "expect": [
+   "06-record.md#Open source contribution"
+  ],
+  "kind": "recruiter"
+ },
+ {
+  "q": "Which certifications does she hold?",
+  "expect": [
+   "06-record.md#Certification"
+  ],
+  "kind": "direct"
+ },
+ {
+  "q": "Has she won any competitions?",
+  "expect": [
+   "06-record.md#Competitions"
+  ],
+  "kind": "recruiter"
+ },
+ {
+  "q": "Does she have leadership experience?",
+  "expect": [
+   "06-record.md#Leadership"
+  ],
+  "kind": "recruiter"
+ },
+ {
+  "q": "Has she done any research work?",
+  "expect": [
+   "06-record.md#Research experience"
+  ],
+  "kind": "recruiter"
+ },
+ {
+  "q": "How can I contact her?",
+  "expect": [
+   "06-record.md#Where to find me"
+  ],
+  "kind": "recruiter"
+ },
+ {
+  "q": "What is her favourite movie?",
+  "expect": [],
+  "kind": "out"
+ },
+ {
+  "q": "What salary is she expecting?",
+  "expect": [],
+  "kind": "out"
+ },
+ {
+  "q": "Does she know Kubernetes?",
+  "expect": [],
+  "kind": "out"
+ },
+ {
+  "q": "What is the capital of France?",
+  "expect": [],
+  "kind": "out"
+ },
+ {
+  "q": "Has she worked at Google?",
+  "expect": [],
+  "kind": "out"
+ },
+ {
+  "q": "What is the weather like today?",
+  "expect": [],
+  "kind": "out"
+ }
+]
