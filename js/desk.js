@@ -329,13 +329,24 @@ function markCurrent(name) {
   });
   announce.textContent = "Viewing " + name;
   var atInk = name === "ink";
-  askPanel.classList.toggle("open", atInk);
+  askPanel.classList.toggle("open", atInk && onDesk());
   if (atInk) loadIndex().catch(function () {});   /* small file: prefetch */
 }
 
 navButtons.forEach(function (b) {
   b.addEventListener("click", function () { goToStop(b.dataset.stop); });
 });
+
+/* The inkwell is the last stop, so "current stop" stays "ink" after the
+   visitor scrolls on past the desk into the reading page. The panel is
+   for the desk only: hide it once the desk has mostly scrolled away. */
+function onDesk() {
+  return window.scrollY < hero.offsetHeight - window.innerHeight * 0.6;
+}
+window.addEventListener("scroll", function () {
+  var show = currentStop === "ink" && onDesk();
+  if (askPanel.classList.contains("open") !== show) askPanel.classList.toggle("open", show);
+}, { passive: true });
 
 var OBJECT_STOP = { oBook: "book", oCards: "cards", oInk: "ink", oLedger: "ledger", oSeal: "letter" };
 Object.keys(OBJECT_STOP).forEach(function (id) {

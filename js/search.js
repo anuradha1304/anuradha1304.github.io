@@ -21,10 +21,13 @@ var TOP_K = 3;
 /* The Cloudflare Worker that writes answers (chunk 5). Leave it empty
    and the inkwell simply shows the closest notes, as before. */
 var ANSWER_URL = "https://inkwell.anuradhav1305.workers.dev/";
-/* Below this similarity, we say "nothing matches" rather than show
-   three weak results. A guess until real questions are tried —
-   tune it once the ledger has test questions. */
-var MIN_SCORE = 0.55;
+/* If no note is at least this similar to the question, we say "nothing
+   matches" rather than show three weak results. Chosen from the ledger's
+   test questions: the old guess of 0.55 silently dropped 6 of 31
+   answerable questions; 0.50 keeps all 31 and still turns away 4 of the
+   6 off-topic ones. The other 2 reach the answer model, which says
+   "My notes don't say." */
+var MIN_SCORE = 0.50;
 
 var INDEX = null, VECS = [], SUGG = [];
 
@@ -93,11 +96,81 @@ async function embedQuery(q) {
   return out.data;
 }
 
-function rank(qv) {
-  return VECS
-    .map(function (v, i) { return { i: i, s: dot(qv, v) }; })
-    .sort(function (a, b) { return b.s - a.s; })
-    .slice(0, TOP_K);
+/* ---------- hybrid search: meaning + words ----------
+   The embedding finds notes that mean what the question means, but it
+   can miss a plain word match: "has she done research work?" ranked the
+   note about a research internship below fifth. BM25 keyword scoring
+   catches those. The two rankings are merged by reciprocal rank fusion:
+   each note scores 1/(60 + its rank) in each list, and the scores add.
+   The settings are the textbook defaults (k1 1.2, b 0.75, RRF k 60),
+   not tuned to the test questions. The ledger measures the difference. */
+
+var RRF_K = 60, BM25_K1 = 1.2, BM25_B = 0.75;
+var STOPWORDS = {};
+("a an the and or of to in on at for by with from as is are was were be been being it its " +
+ "this that these those she her he his they them their i my me you your what which who whom " +
+ "how when where why does do did has have had can could will would should any some about into " +
+ "than then so not no").split(" ").forEach(function (w) { STOPWORDS[w] = 1; });
+
+/* lowercase words, minus filler, with a crude plural/tense trim so
+   "orders" meets "order" and "analysed" meets "analyse" */
+function words(s) {
+  return s.toLowerCase().replace(/[^a-z0-9+#]+/g, " ").split(" ")
+    .filter(function (w) { return w && !STOPWORDS[w]; })
+    .map(function (w) { return w.length > 4 ? w.replace(/(ing|ed|es|s)$/, "") : w; });
+}
+
+var KW = null;    /* built once from the index: words per note, document frequencies */
+function keywordIndex() {
+  if (KW) return KW;
+  var docs = INDEX.chunks.map(function (c) { return words(c.doc + " " + c.heading + " " + c.text); });
+  var df = {}, total = 0;
+  docs.forEach(function (d) {
+    total += d.length;
+    Object.keys(d.reduce(function (seen, w) { seen[w] = 1; return seen; }, {}))
+      .forEach(function (w) { df[w] = (df[w] || 0) + 1; });
+  });
+  KW = { docs: docs, df: df, avg: total / docs.length };
+  return KW;
+}
+
+function keywordScores(q) {
+  var kw = keywordIndex(), N = kw.docs.length, seen = {};
+  var qw = words(q).filter(function (w) { return !seen[w] && (seen[w] = 1); });
+  return kw.docs.map(function (d) {
+    var s = 0;
+    qw.forEach(function (w) {
+      var f = 0;
+      for (var i = 0; i < d.length; i++) if (d[i] === w) f++;
+      if (!f) return;
+      var n = kw.df[w] || 0, idf = Math.log(1 + (N - n + 0.5) / (n + 0.5));
+      s += idf * f * (BM25_K1 + 1) / (f + BM25_K1 * (1 - BM25_B + BM25_B * d.length / kw.avg));
+    });
+    return s;
+  });
+}
+
+/* Returns the top n notes (TOP_K unless asked) by fused rank. Each hit carries its embedding
+   similarity (s) and keyword score (k). The list also carries .best, the
+   highest embedding similarity of any note: that is what MIN_SCORE
+   gates on, because "is anything here about this?" is a question of
+   meaning, not of shared words. */
+function rank(qv, q, n) {
+  var dense = VECS.map(function (v) { return dot(qv, v); });
+  var kws = q ? keywordScores(q) : dense.map(function () { return 0; });
+  var fused = dense.map(function () { return 0; });
+  function addRanks(scores, onlyPositive) {
+    scores.map(function (s, i) { return [i, s]; })
+      .sort(function (a, b) { return b[1] - a[1]; })
+      .forEach(function (p, r) { if (!onlyPositive || p[1] > 0) fused[p[0]] += 1 / (RRF_K + r + 1); });
+  }
+  addRanks(dense, false);
+  addRanks(kws, true);
+  var hits = fused.map(function (f, i) { return { i: i, f: f, s: dense[i], k: kws[i] }; })
+    .sort(function (a, b) { return b.f - a.f; })
+    .slice(0, n || TOP_K);
+  hits.best = Math.max.apply(null, dense);
+  return hits;
 }
 
 function setStatus(t) { askStatus.textContent = t; }
@@ -127,7 +200,7 @@ function renderSuggestions() {
 
 function render(hits, embedMs, searchMs, wasSuggestion) {
   askResults.textContent = "";
-  if (!hits.length || hits[0].s < MIN_SCORE) {
+  if (!hits.length || hits.best < MIN_SCORE) {
     askResults.appendChild(el("p", "empty",
       "Nothing in my notes answers that closely. Try one of the questions above, or write to me — the address is in the letter."));
     return;
@@ -152,7 +225,7 @@ function render(hits, embedMs, searchMs, wasSuggestion) {
     fill.style.width = Math.max(0, Math.min(100, h.s * 100)) + "%";
     bar.appendChild(fill);
     sc.appendChild(bar);
-    sc.appendChild(el("span", null, "match " + h.s.toFixed(3) + " · " + c.source));
+    sc.appendChild(el("span", null, "match " + h.s.toFixed(3) + (h.k > 0 ? " · shares words" : "") + " · " + c.source));
     art.appendChild(sc);
     askResults.appendChild(art);
   });
@@ -271,12 +344,12 @@ async function ask(q, precomputed) {
     var t0 = performance.now();
     var qv = precomputed || await embedQuery(q);
     var t1 = performance.now();
-    var hits = rank(qv);
+    var hits = rank(qv, q);
     var t2 = performance.now();
     setStatus("");
     var token = ++askToken;
     render(hits, t1 - t0, t2 - t1, !!precomputed);
-    if (hits.length && hits[0].s >= MIN_SCORE) writeAnswer(q, hits, token);
+    if (hits.length && hits.best >= MIN_SCORE) writeAnswer(q, hits, token);
   } catch (e) {
     /* The model comes from a CDN and can fail: offline, blocked,
        a slow phone giving up. Suggestions never need it, so point
