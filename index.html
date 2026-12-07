@@ -13,6 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/cozy.css">
+<link rel="stylesheet" href="css/ledger.css">
 </head>
 <body>
 
@@ -184,6 +185,8 @@
         <rect class="ln" x="696" y="764" width="170" height="62" rx="3"/>
         <text class="t-label" x="714" y="790">the ledger</text>
         <text class="t-small" x="714" y="811">trials &amp; errors</text>
+        <!-- the latest result, written on the cover in red ink (ledger.js) -->
+        <text id="ledgerFig" class="t-small" x="700" y="866" fill="var(--seal)"></text>
 
         <!-- the ledger's cat: a smoke-grey tabby curled into a loaf on the
              cover, seen from above like everything else. Wakes for a nearby
@@ -531,12 +534,19 @@
     </ul>
   </section>
 
-  <section id="ledger">
+  <section id="ledger" class="wide">
     <p class="marker">chapter iv — the ledger</p>
     <h2>Trials and errors</h2>
-    <p>Anyone can put a chatbot on a website. Far fewer can tell you how often it retrieves the right passage, or show you the questions it still gets wrong.</p>
-    <p>This page will hold the evaluation of the search on this site: a fixed set of test questions, the measured retrieval accuracy, and an honest list of the failure cases I have not fixed yet.</p>
-    <p class="note">Not written yet. It will be here when the search behind the inkwell is, and not before — a published number I cannot defend is worse than no number.</p>
+    <p class="lede">Anyone can put a chatbot on a website. Here is how often mine finds the right note, what I changed when it didn't, and the mistakes it still makes.</p>
+    <p>The test: a fixed set of questions, written before any tuning. Most are answered somewhere in my notes; a few are not, and for those the right answer is to say so. Every number below comes from running those questions through the same search the inkwell uses, in a browser, and you can re-run it yourself at the bottom.</p>
+    <!-- Everything inside is drawn by js/ledger.js from ledger/questions.json
+         and ledger/results.json. To add a test, add a question; to record a
+         new run, open the site with #maintain on the address and use the
+         download button after the run. -->
+    <div id="ledgerBook" class="lg" aria-live="polite">
+      <p class="note">Opening the ledger…</p>
+    </div>
+    <noscript><p class="note">The ledger is drawn by JavaScript from ledger/results.json, which you can read directly.</p></noscript>
   </section>
 
   <section id="letters">
@@ -554,6 +564,13 @@
   <footer>Written and built by hand, 2026. No frameworks were harmed.</footer>
 </div>
 </main>
+
+<!-- shown while the camera is at the ledger: the headline, and the way in -->
+<div id="ledgerCard" role="region" aria-label="The ledger, in brief">
+  <p class="kicker">the ledger — trials &amp; errors</p>
+  <ul id="ledgerCardFigs"></ul>
+  <button type="button" id="ledgerOpen">read the ledger</button>
+</div>
 
 <div id="ask" aria-label="Ask about my work" role="region">
   <p class="kicker">the inkwell — ask my notes</p>
@@ -582,6 +599,7 @@
 <script src="js/search.js"></script>
 <script src="js/lamplight.js"></script>
 <script src="js/cozy.js"></script>
+<script src="js/ledger.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
