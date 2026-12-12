@@ -18,8 +18,18 @@ function layout() {
   var keep = turned && onDesk() ? currentStop : null;
   lastWidth = window.innerWidth;
   sizeViewport();                                   /* sets STOPS first */
-  hero.style.height = (STOPS.length * 100) + "vh";  /* one screen per stop */
-  if (keep && STOPS.indexOf(keep) >= 0) window.scrollTo(0, scrollYForStop(STOPS.indexOf(keep)));
+  /* On a phone the desk is one screen and the camera is moved by hand,
+     so the hero needs no scroll length. On a laptop the scroll IS the
+     camera: one screen of scrolling per stop. */
+  hero.style.height = narrow ? "" : (STOPS.length * 100) + "vh";
+  if (narrow) {
+    frameNarrow();                                  /* cards are laid out by now */
+    markCurrent(narrowStop);
+    applyNarrow();
+    setTouchMode();
+  } else if (keep && STOPS.indexOf(keep) >= 0) {
+    window.scrollTo(0, scrollYForStop(STOPS.indexOf(keep)));
+  }
   cameraFromScroll();
 }
 
@@ -28,7 +38,10 @@ window.addEventListener("scroll", onScroll, { passive: true });
 window.addEventListener("resize", layout);
 layout();
 
+document.getElementById("btnWhole").addEventListener("click", function () { goToStop("desk"); });
+
 var cue = document.getElementById("scrollcue");
+if (narrow) cue.textContent = "tap a thing · pinch to zoom · scroll to read it all";
 setTimeout(function () { cue.classList.add("show"); }, 1800);
 window.addEventListener("scroll", function () {
   if (window.scrollY > 80) cue.classList.remove("show");

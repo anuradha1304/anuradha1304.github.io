@@ -33,7 +33,7 @@ var VIEWS = {
   ink:    { x: 1150, y: 650, scale: 1.50, nx: 1320, ny: 820 }
 };
 var STOPS_WIDE   = ["desk", "book", "cards", "ledger", "letter", "ink"];
-var STOPS_NARROW = ["book", "cards", "ledger", "letter", "ink"];
+var STOPS_NARROW = ["desk", "book", "cards", "ledger", "letter", "ink"];
 var STOPS = STOPS_WIDE;
 var scaleMul = 1, centreYFrac = 0.5, narrow = false;
 
@@ -51,11 +51,9 @@ function sizeViewport() {
   VH = 1200 * (window.innerHeight / window.innerWidth);
   svg.setAttribute("viewBox", "0 0 " + VW + " " + VH);
 
-  /* A portrait phone cannot show a wide desk as an overview without
-     shrinking it to a postage stamp. So on narrow screens we drop
-     the wide shot entirely, zoom each object to fill the width, and
-     sit it a little above centre to clear the nav bar. The tour
-     still works; you just never see the whole desk at once. */
+  /* On a phone the camera is not driven by scroll at all: the desk
+     opens as a whole, the visitor moves it with a finger, and the
+     page scrolls to the written version underneath. See section 2b. */
   narrow      = window.innerWidth < 700;
   STOPS       = narrow ? STOPS_NARROW : STOPS_WIDE;
   scaleMul    = narrow ? 1.7 : 1;
@@ -73,24 +71,59 @@ function sizeViewport() {
    ============================================================= */
 
 var NARROW_FIT = { book: ["oBook", "bookCard"], cards: ["oCards", "worksCard"],
-                   ledger: ["oLedger", "ledgerCard"], letter: ["oSeal", "letterCard"] };
+                   ledger: ["oLedger", "ledgerCard"], letter: ["oSeal", "letterCard"],
+                   lamp: ["oLamp", null], ink: ["oInk", null] };
+
+/* the whole desk, in world units: the union of every object's focus
+   ring. Measured rather than written down, so moving a thing on the
+   desk needs no edit here. */
+var CONTENT = null, fitScale = 1;
+
+/* one object's box in world coordinates */
+function worldBox(sel) {
+  var el = document.querySelector(sel);
+  var camInv = camera.getCTM() && camera.getCTM().inverse();
+  if (!el || !camInv) return null;
+  var m = camInv.multiply(el.getCTM()), b = el.getBBox(), xs = [], ys = [];
+  [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].forEach(function (c) {
+    xs.push(m.a * c[0] + m.c * c[1] + m.e); ys.push(m.b * c[0] + m.d * c[1] + m.f);
+  });
+  return { x0: Math.min.apply(0, xs), x1: Math.max.apply(0, xs),
+           y0: Math.min.apply(0, ys), y1: Math.max.apply(0, ys) };
+}
 
 function frameNarrow() {
   var k = VW / window.innerWidth;                 /* screen px -> viewBox units */
   var navH = document.getElementById("nav").offsetHeight;
-  var camInv = camera.getCTM() && camera.getCTM().inverse();
-  if (!camInv) return;
+  if (!camera.getCTM()) return;
+
+  /* 1. the whole desk, fitted into the screen above the nav */
+  var all = null;
   Object.keys(NARROW_FIT).forEach(function (stop) {
-    var ring = document.querySelector("#" + NARROW_FIT[stop][0] + " .focus-ring");
+    var b = worldBox("#" + NARROW_FIT[stop][0] + " .focus-ring");
+    if (!b) return;
+    all = all ? { x0: Math.min(all.x0, b.x0), x1: Math.max(all.x1, b.x1),
+                  y0: Math.min(all.y0, b.y0), y1: Math.max(all.y1, b.y1) } : b;
+  });
+  if (all) {
+    CONTENT = all;
+    /* the desk sits between the opening words and the hint line */
+    var intro = document.getElementById("phoneIntro");
+    var top = intro && intro.offsetHeight ? intro.offsetTop + intro.offsetHeight + 14 : 16;
+    var bottom = window.innerHeight - navH - 46;
+    fitScale = Math.min(VW * 0.96 / (all.x1 - all.x0), k * (bottom - top) / (all.y1 - all.y0));
+    VIEWS.desk.ns = fitScale;
+    VIEWS.desk.nx = (all.x0 + all.x1) / 2;
+    VIEWS.desk.ny = (all.y0 + all.y1) / 2 + (VH * centreYFrac - k * (top + bottom) / 2) / fitScale;
+  }
+
+  /* 2. each object, fitted into the room left above its card */
+  Object.keys(NARROW_FIT).forEach(function (stop) {
+    if (!VIEWS[stop] || !NARROW_FIT[stop][1]) return;
+    var b = worldBox("#" + NARROW_FIT[stop][0] + " .focus-ring");
     var card = document.getElementById(NARROW_FIT[stop][1]);
-    if (!ring) return;
-    var m = camInv.multiply(ring.getCTM()), b = ring.getBBox();
-    var xs = [], ys = [];
-    [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].forEach(function (c) {
-      xs.push(m.a * c[0] + m.c * c[1] + m.e); ys.push(m.b * c[0] + m.d * c[1] + m.f);
-    });
-    var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs);
-    var y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
+    if (!b) return;
+    var x0 = b.x0, x1 = b.x1, y0 = b.y0, y1 = b.y1;
     /* a small phone on its side: the card sits in the left half (style.css),
        so the object takes the right half and the full height */
     var side = window.innerHeight <= 520;
@@ -106,6 +139,151 @@ function frameNarrow() {
     v.ny = (y0 + y1) / 2 + (VH * centreYFrac - yc) / s;
   });
 }
+
+/* =============================================================
+   2c. THE PHONE CAMERA
+   No scroll driving, because re-drawing the whole desk on every
+   scroll frame is what made a phone stutter. The camera moves only
+   when the visitor asks: a tap on a thing, a nav button, a drag or
+   a pinch. Between those it is still, and the phone has nothing to
+   redraw.
+   ============================================================= */
+
+var narrowStop = "desk";
+
+function narrowView(name) { var v = VIEWS[name]; return { x: vx(v), y: vy(v), scale: vs(v) }; }
+
+/* keep the middle of the screen somewhere over the desk, so a drag
+   can never strand the visitor in empty paper */
+function clampCam() {
+  if (!CONTENT) return;
+  var mx = (CONTENT.x1 - CONTENT.x0) * 0.12, my = (CONTENT.y1 - CONTENT.y0) * 0.12;
+  cam.x = Math.max(CONTENT.x0 - mx, Math.min(CONTENT.x1 + mx, cam.x));
+  cam.y = Math.max(CONTENT.y0 - my, Math.min(CONTENT.y1 + my, cam.y));
+  cam.scale = Math.max(fitScale * 0.85, Math.min(fitScale * 7, cam.scale));
+}
+
+function zoomedIn() { return cam.scale > fitScale * 1.08; }
+
+/* while the whole desk is on screen a swipe should scroll the page,
+   as it does everywhere else. Once the visitor is in close on one
+   thing, a drag moves the desk instead. */
+function setTouchMode() {
+  if (!narrow) { svg.style.touchAction = ""; return; }
+  svg.style.touchAction = zoomedIn() ? "none" : "pan-y";
+  var back = document.getElementById("btnWhole");
+  if (back) back.classList.toggle("show", zoomedIn());
+  var intro = document.getElementById("phoneIntro");
+  if (intro) intro.classList.toggle("hide", zoomedIn() || !onDesk());
+}
+
+/* put the phone camera on its stop: on load, and after the screen
+   changes shape. Not on scroll, which would undo the visitor's own
+   dragging the moment anything scrolled. */
+function applyNarrow() {
+  var v = narrowView(narrowStop);
+  cam.x = v.x; cam.y = v.y; cam.scale = v.scale;
+  apply();
+}
+
+function flyTo(name) {
+  cancelTween();
+  narrowStop = name;
+  markCurrent(name);
+  var from = { x: cam.x, y: cam.y, scale: cam.scale }, to = narrowView(name);
+  if (reduced) { cam.x = to.x; cam.y = to.y; cam.scale = to.scale; apply(); setTouchMode(); return; }
+  var t0 = null, dur = 620;
+  function step(ts) {
+    if (t0 === null) t0 = ts;
+    var p = Math.min(1, (ts - t0) / dur), e = easeInOutCubic(p);
+    cam.x = lerp(from.x, to.x, e); cam.y = lerp(from.y, to.y, e);
+    cam.scale = lerp(from.scale, to.scale, e);
+    apply();
+    if (p < 1) tween = requestAnimationFrame(step);
+    else { tween = null; setTouchMode(); }
+  }
+  tween = requestAnimationFrame(step);
+}
+
+/* ---- drag and pinch ----
+   During a gesture the camera attribute is left alone and the whole
+   <svg> is moved with a CSS transform instead, which the phone's GPU
+   does without re-drawing a single line. The move is folded back into
+   the camera once the fingers lift. */
+
+var pts = {}, nPts = 0, gest = null, moved = 0;
+var sceneT = { dx: 0, dy: 0, k: 1, ox: 0, oy: 0 };
+
+function setSceneT() {
+  svg.style.transformOrigin = sceneT.ox + "px " + sceneT.oy + "px";
+  svg.style.transform = "translate3d(" + sceneT.dx + "px," + sceneT.dy + "px,0) scale(" + sceneT.k + ")";
+}
+
+function commitSceneT() {
+  /* box as it was before the gesture: the CSS transform moves the
+     element's own rectangle, so measuring it now would be measuring
+     the thing we are about to undo */
+  var kpx = VW / gestRect.width;               /* viewBox units per CSS pixel */
+  var s = cam.scale, k = sceneT.k;
+  var tx = VW / 2 - s * cam.x + drift.x, ty = VH * centreYFrac - s * cam.y + drift.y;
+  var tx2 = k * tx + kpx * (sceneT.ox * (1 - k) + sceneT.dx);
+  var ty2 = k * ty + kpx * (sceneT.oy * (1 - k) + sceneT.dy);
+  cam.scale = s * k;
+  cam.x = (VW / 2 + drift.x - tx2) / cam.scale;
+  cam.y = (VH * centreYFrac + drift.y - ty2) / cam.scale;
+  svg.style.transform = ""; svg.style.transformOrigin = "";
+  sceneT = { dx: 0, dy: 0, k: 1, ox: 0, oy: 0 };
+  clampCam(); apply(); setTouchMode();
+}
+
+var gestRect = { left: 0, top: 0, width: 1, height: 1 };
+
+function centreOf() {
+  var a = [];
+  for (var id in pts) a.push(pts[id]);
+  var x = 0, y = 0;
+  a.forEach(function (p) { x += p.x; y += p.y; });
+  return { x: x / a.length - gestRect.left, y: y / a.length - gestRect.top, n: a.length,
+           sp: a.length > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0 };
+}
+
+svg.addEventListener("pointerdown", function (e) {
+  if (!narrow || e.pointerType === "mouse") return;
+  pts[e.pointerId] = { x: e.clientX, y: e.clientY }; nPts++;
+  if (!gest) gestRect = svg.getBoundingClientRect();
+  var c = centreOf();
+  /* one finger pans only when zoomed in; otherwise the page scrolls */
+  if (c.n === 1 && !zoomedIn()) { gest = null; return; }
+  cancelTween();
+  gest = { x: c.x, y: c.y, sp: c.sp, n: c.n };
+  moved = 0;
+});
+
+svg.addEventListener("pointermove", function (e) {
+  if (!gest || !pts[e.pointerId]) return;
+  pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+  var c = centreOf();
+  if (c.n !== gest.n) { commitSceneT(); gest = { x: c.x, y: c.y, sp: c.sp, n: c.n }; return; }
+  sceneT.ox = gest.x; sceneT.oy = gest.y;
+  sceneT.dx = c.x - gest.x; sceneT.dy = c.y - gest.y;
+  sceneT.k  = (gest.n > 1 && gest.sp > 10) ? c.sp / gest.sp : 1;
+  moved = Math.max(moved, Math.hypot(sceneT.dx, sceneT.dy), Math.abs(1 - sceneT.k) * 200);
+  setSceneT();
+  if (e.cancelable) e.preventDefault();
+}, { passive: false });
+
+function endPointer(e) {
+  if (!pts[e.pointerId]) return;
+  delete pts[e.pointerId]; nPts = Math.max(0, nPts - 1);
+  if (gest && nPts === 0) { commitSceneT(); gest = null; }
+  else if (gest) { commitSceneT(); var c = centreOf(); gest = { x: c.x, y: c.y, sp: c.sp, n: c.n }; }
+}
+["pointerup", "pointercancel"].forEach(function (ev) { svg.addEventListener(ev, endPointer); });
+
+/* a drag must not also count as a tap on whatever was under the finger */
+svg.addEventListener("click", function (e) {
+  if (moved > 10) { e.stopPropagation(); e.preventDefault(); moved = 0; }
+}, true);
 
 /* =============================================================
    3. THE CAMERA
@@ -142,6 +320,7 @@ function smoothstep(t) { return t * t * (3 - 2 * t); }
 
 function cameraFromScroll() {
   if (flight) return;   /* a click-jump owns the camera until it lands */
+  if (narrow) return;   /* the phone camera is moved by hand, not by scroll */
   var span = hero.offsetHeight - window.innerHeight;   // scrollable distance
   var progress = span > 0 ? window.scrollY / span : 0;
   progress = Math.max(0, Math.min(1, progress));
@@ -268,6 +447,11 @@ window.addEventListener("keydown", function (e) {
 });
 
 function goToStop(name) {
+  if (narrow) {
+    if (!onDesk()) window.scrollTo(0, 0);
+    flyTo(name);
+    return;
+  }
   var i = stopIndex(name);
   smoothScrollTo(scrollYForStop(i), VIEWS[STOPS[i]]);
   if (flight) markCurrent(STOPS[i]);   /* the nav shows where we're going, not what we pass */
@@ -389,12 +573,14 @@ navButtons.forEach(function (b) {
    visitor scrolls on past the desk into the reading page. The panel is
    for the desk only: hide it once the desk has mostly scrolled away. */
 function onDesk() {
+  if (narrow) return window.scrollY < window.innerHeight * 0.45;
   return window.scrollY < hero.offsetHeight - window.innerHeight * 0.6;
 }
 window.addEventListener("scroll", function () {
   var show = currentStop === "ink" && onDesk();
   if (askPanel.classList.contains("open") !== show) askPanel.classList.toggle("open", show);
   syncDeskCards();
+  if (narrow) setTouchMode();
 }, { passive: true });
 
 /* the phone cards (index.html, after #ledgerCard): one per stop, shown
