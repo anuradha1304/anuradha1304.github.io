@@ -9,9 +9,17 @@
    9. START
    ============================================================= */
 
+var lastWidth = window.innerWidth;
 function layout() {
+  /* Turning a phone changes the page's height, so the same scrollY would
+     land on another stop. When the width changes, stay on the same stop.
+     (A height-only change is the address bar sliding: leave scroll alone.) */
+  var turned = window.innerWidth !== lastWidth;
+  var keep = turned && onDesk() ? currentStop : null;
+  lastWidth = window.innerWidth;
   sizeViewport();                                   /* sets STOPS first */
   hero.style.height = (STOPS.length * 100) + "vh";  /* one screen per stop */
+  if (keep && STOPS.indexOf(keep) >= 0) window.scrollTo(0, scrollYForStop(STOPS.indexOf(keep)));
   cameraFromScroll();
 }
 

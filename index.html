@@ -14,6 +14,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Anuradha Verma's portfolio: a writing desk with a lamp, a book, a ledger and an inkwell">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#EFE4CC">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%239A3B2E'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' fill='%23F8F2E2' text-anchor='middle'%3Eav%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -277,7 +279,8 @@
             <a href="mailto:anuradhav1305@gmail.com"><text class="ltxt t-small" x="1182" y="54" style="font-size:9.5px">anuradhav1305@gmail.com</text></a>
             <a href="https://github.com/anuradha1304"><text class="ltxt t-small" x="1182" y="74" style="font-size:9.5px">github.com/anuradha1304</text></a>
             <a href="https://linkedin.com/in/anuradhaverma13"><text class="ltxt t-small" x="1182" y="94" style="font-size:9.5px">linkedin.com/in/anuradhaverma13</text></a>
-            <text class="ltxt t-chapter" x="1290" y="130" font-size="14">— anuradha</text>
+            <a href="resume.pdf"><text class="ltxt t-small" x="1182" y="114" style="font-size:9.5px">résumé (pdf)</text></a>
+            <text class="ltxt t-chapter" x="1290" y="136" font-size="14">— anuradha</text>
           </g>
         </g>
       </g>
@@ -498,7 +501,7 @@
     <h2>Anuradha Verma</h2>
     <p class="lede">I build retrieval systems and language-model applications — mostly in Python, mostly concerned with getting the right passage in front of the model before it says anything.</p>
     <p>Final-year computer science at Chandigarh University, graduating June 2027. I have a campus offer in hand, and I am looking for AI/ML engineering work that goes deeper: retrieval, evaluation, and the unglamorous plumbing that decides whether an LLM application is useful or merely impressive.</p>
-    <p>Open to internships from January 2027 and full-time roles from June 2027.</p>
+    <p>Open to internships from January 2027 and full-time roles from June 2027. <a href="resume.pdf">Résumé (PDF)</a>.</p>
     <p>Or skip the reading: <button class="asklink" data-goto="ink">ask the inkwell</button> — it searches my notes and shows you which ones it used.</p>
   </section>
 
@@ -535,7 +538,7 @@
       <li><b>Merged contribution to Joplin</b> — pull request #14650, accepted into the open-source note-taking application. <a href="https://github.com/laurent22/joplin/pull/14650">Read the pull request</a></li>
       <li><b>Oracle Cloud Infrastructure Generative AI Professional</b> — certified.</li>
       <li><b>VisionX Ideathon</b> — first prize.</li>
-      <li><b>Google Developer Groups / GeeksforGeeks campus chapter</b> — Secretary.</li>
+      <li><b>GeeksforGeeks campus chapter, Chandigarh University</b> — Secretary.</li>
       <li><b>Research internship, CSIR</b> — summer 2025.</li>
     </ul>
   </section>
@@ -564,6 +567,7 @@
       <li><a href="https://linkedin.com/in/anuradhaverma13">linkedin</a></li>
       <li><a href="https://codolio.com/profile/anuradha1304">codolio</a></li>
       <li><a href="mailto:anuradhav1305@gmail.com">anuradhav1305@gmail.com</a></li>
+      <li><a href="resume.pdf">résumé (pdf)</a></li>
     </ul>
   </section>
 
@@ -576,6 +580,37 @@
   <p class="kicker">the ledger — trials &amp; errors</p>
   <ul id="ledgerCardFigs"></ul>
   <button type="button" id="ledgerOpen">read the ledger</button>
+</div>
+
+<!-- phone only: on a narrow screen the words drawn on the desk come out
+     at about 8px, so each stop gets a card of real, tappable text
+     (css/style.css, .deskcard; desk.js, syncDeskCards) -->
+<div class="deskcard" id="bookCard" data-for="book" role="region" aria-label="About Anuradha, in brief">
+  <p class="kicker">the book — chapter i</p>
+  <h3>Anuradha Verma</h3>
+  <p>Builds retrieval systems and language-model applications, mostly in Python.</p>
+  <p class="meta">final-year cse · chandigarh university<br>internships from jan 2027 · full-time from june 2027</p>
+  <div class="acts"><a class="btn" href="resume.pdf">résumé (pdf)</a><a class="btn" href="#about">read more</a></div>
+</div>
+
+<div class="deskcard" id="worksCard" data-for="cards" role="region" aria-label="Projects, in brief">
+  <p class="kicker">the works</p>
+  <ul class="rows">
+    <li><a href="https://github.com/anuradha1304/rag-bot"><b>DocTalk</b><span>question answering over long PDFs</span></a></li>
+    <li><a href="https://github.com/anuradha1304/Delivery-Delay-Diagnostic"><b>Delivery Delay Diagnostic</b><span>~100K Olist orders: SQL, LLM review classifier, Power BI</span></a></li>
+    <li><a href="https://github.com/anuradha1304/drishti"><b>drishti</b><span>on-device face recognition with a liveness check</span></a></li>
+  </ul>
+  <div class="acts"><a class="btn" href="#works">all the details</a></div>
+</div>
+
+<div class="deskcard" id="letterCard" data-for="letter" role="region" aria-label="Contact">
+  <p class="kicker">letters — write to me</p>
+  <ul class="rows">
+    <li><a href="mailto:anuradhav1305@gmail.com"><b>email</b><span>anuradhav1305@gmail.com</span></a></li>
+    <li><a href="https://linkedin.com/in/anuradhaverma13"><b>linkedin</b><span>in/anuradhaverma13</span></a></li>
+    <li><a href="https://github.com/anuradha1304"><b>github</b><span>anuradha1304</span></a></li>
+    <li><a href="resume.pdf"><b>résumé</b><span>one page, pdf</span></a></li>
+  </ul>
 </div>
 
 <div id="ask" aria-label="Ask about my work" role="region">
@@ -591,13 +626,13 @@
 </div>
 
 <nav id="nav" aria-label="Sections">
-  <button data-stop="desk" aria-current="true">the desk</button>
-  <button data-stop="book">the book</button>
-  <button data-stop="cards">the works</button>
-  <button data-stop="ledger">the ledger</button>
-  <button data-stop="letter">letters</button>
-  <button data-stop="ink">the inkwell</button>
-  <button id="btnLamp">the lamp</button>
+  <button data-stop="desk" aria-current="true"><span class="l">the desk</span><span class="s">desk</span></button>
+  <button data-stop="book"><span class="l">the book</span><span class="s">book</span></button>
+  <button data-stop="cards"><span class="l">the works</span><span class="s">works</span></button>
+  <button data-stop="ledger"><span class="l">the ledger</span><span class="s">ledger</span></button>
+  <button data-stop="letter"><span class="l">letters</span><span class="s">letters</span></button>
+  <button data-stop="ink"><span class="l">the inkwell</span><span class="s">ask</span></button>
+  <button id="btnLamp"><span class="l">the lamp</span><span class="s">lamp</span></button>
   <button id="btnSound" aria-pressed="false" title="Desk sounds: each thing on the desk has its own, off unless you turn them on">sound</button>
 </nav>
 

@@ -440,6 +440,9 @@
         rank: null, grade: "ungraded", note: "Added after the last recorded run. Press “run the trials” to measure it." });
     });
     draw();
+    /* the card now has its figures, so its height is known: re-fit the
+       phone camera above it (desk.js, frameNarrow) */
+    if (narrow) layout();
     if (card && document.querySelector('#nav button[aria-current="true"][data-stop="ledger"]')) card.classList.add("open");
   }).catch(function () {
     book.textContent = "";
