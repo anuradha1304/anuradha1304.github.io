@@ -279,19 +279,19 @@ html.lit[data-theme="ink"] .booktext .rule{stroke:#8A7048}
 @media (max-width:699px){
   /* the desk is one screen and never scrolls under the camera */
   #scene{touch-action:pan-y}
-  #btnWhole{display:block;position:fixed;z-index:46;left:50%;transform:translateX(-50%);
+  #btnWhole{display:block;position:fixed;z-index:46;right:10px;
     top:calc(10px + env(safe-area-inset-top));
     font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--ink);
     background:var(--page);border:1px solid var(--accent);border-radius:3px;
     min-height:38px;padding:0 14px;opacity:0;visibility:hidden;transition:opacity .3s ease}
   #btnWhole.show{opacity:.95;visibility:visible}
 
-  /* A phone redraws the whole desk for any one of these, forever, and
-     that is most of what made it stutter. The light and the cat still
-     move on a laptop; here the desk simply sits still. */
-  .ray,.cone,.bloom,.mote,.glint,.wisp,
-  #cat .breath,#cat .tail,#cat .earL,#cat .earR,#cat .z{animation:none!important}
-  .mote,.glint{display:none}
+  /* The dust and the glints are small shapes and cost a phone almost
+     nothing. The beam, the cone and the lamp's bloom are full-screen
+     images laid over the desk with a blend mode, and animating one of
+     those repaints every pixel behind it — so on a phone they hold
+     still and only the sparkles move. */
+  .ray,.cone,.bloom,.wisp{animation:none!important}
 }
 
 #phoneIntro{display:none}

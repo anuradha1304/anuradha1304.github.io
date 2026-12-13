@@ -245,10 +245,25 @@
     if (stop === "letter") openLetter();
   }
 
+  /* On a phone nothing scrolls when you tap a thing — the camera flies
+     to it — so arrivals cannot wait on a scroll settling. Watch the
+     stop itself, and react once the flight has landed. */
+  var arriveTimer = null;
+  function stopChanged() {
+    clearTimeout(arriveTimer);
+    arriveTimer = setTimeout(function () {
+      var s = currentStop();
+      if (s && s !== settled) { settled = s; arrive(s); }
+    }, 700);
+  }
+
   /* the letter closes as soon as the camera starts to leave it */
   var letter = document.getElementById("oSeal");
   new MutationObserver(function () {
     if (currentStop() !== "letter") letter.classList.remove("open");
+    /* on a laptop the scroll settling still does this, and waits for the
+       camera to land rather than guessing at a duration */
+    if (typeof narrow !== "undefined" && narrow) stopChanged();
   }).observe(document.getElementById("nav"), { attributes: true, subtree: true, attributeFilter: ["aria-current"] });
 
   /* =============================================================

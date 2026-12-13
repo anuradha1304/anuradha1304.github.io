@@ -124,6 +124,22 @@ function frameNarrow() {
     var card = document.getElementById(NARROW_FIT[stop][1]);
     if (!b) return;
     var x0 = b.x0, x1 = b.x1, y0 = b.y0, y1 = b.y1;
+
+    /* the letter slides up out of its envelope when the camera arrives,
+       so leave room for where the paper ends up, not only for the
+       envelope. How far it slides is the CSS translate, read rather
+       than copied, so the two cannot drift apart. */
+    if (stop === "letter") {
+      var paper = document.querySelector("#oSeal .letterPaper");
+      var pb = paper && worldBox("#oSeal .letterPaper");
+      if (pb) {
+        var m = getComputedStyle(paper).transform, ty = 0;
+        var n = m && m.indexOf("matrix") === 0 ? m.slice(m.indexOf("(") + 1).split(",") : null;
+        if (n) ty = parseFloat(n[n.length - 1]);
+        y0 = Math.min(y0, pb.y0 - ty);
+        x0 = Math.min(x0, pb.x0); x1 = Math.max(x1, pb.x1);
+      }
+    }
     /* a small phone on its side: the card sits in the left half (style.css),
        so the object takes the right half and the full height */
     var side = window.innerHeight <= 520;
@@ -192,7 +208,8 @@ function flyTo(name) {
   markCurrent(name);
   var from = { x: cam.x, y: cam.y, scale: cam.scale }, to = narrowView(name);
   if (reduced) { cam.x = to.x; cam.y = to.y; cam.scale = to.scale; apply(); setTouchMode(); return; }
-  var t0 = null, dur = 620;
+  var t0 = null, dur = 620, html = document.documentElement;
+  html.classList.add("moving");            /* the desk holds still while it flies */
   function step(ts) {
     if (t0 === null) t0 = ts;
     var p = Math.min(1, (ts - t0) / dur), e = easeInOutCubic(p);
@@ -200,7 +217,7 @@ function flyTo(name) {
     cam.scale = lerp(from.scale, to.scale, e);
     apply();
     if (p < 1) tween = requestAnimationFrame(step);
-    else { tween = null; setTouchMode(); }
+    else { tween = null; html.classList.remove("moving"); setTouchMode(); }
   }
   tween = requestAnimationFrame(step);
 }
@@ -394,7 +411,7 @@ var tween = null;
 var flight = null, handoff = null;
 
 function cancelTween() {
-  if (tween) { cancelAnimationFrame(tween); tween = null; }
+  if (tween) { cancelAnimationFrame(tween); tween = null; document.documentElement.classList.remove("moving"); }
   if (flight) {
     flight = null;
     handoff = { x: cam.x, y: cam.y, scale: cam.scale, t0: performance.now() };
