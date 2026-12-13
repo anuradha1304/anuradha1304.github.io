@@ -191,14 +191,20 @@ footer{text-align:center;padding:40px 0 0;font-family:"JetBrains Mono",monospace
 /* The words drawn under the light are hidden; their twins above it show.
    opacity, not display, so screen readers still find them. */
 #oBook > g text{opacity:0}
-/* In the dark the lamp makes the page bright, and on a bright page ink is
-   dark: the book's words turn to dark ink, as they would on a real desk. */
-html.lit[data-theme="ink"] .booktext .t-title{fill:#2A1F14}
-html.lit[data-theme="ink"] .booktext .t-body,
-html.lit[data-theme="ink"] .booktext .t-chapter,
-html.lit[data-theme="ink"] .booktext .t-label{fill:#45351F}
-html.lit[data-theme="ink"] .booktext .t-label[fill]{fill:#6A3B0E}
-html.lit[data-theme="ink"] .booktext .rule{stroke:#8A7048}
+/* The one page the lamp is pointed at. In the dark it stays bright paper
+   rather than going the colour of the room, because the whole point of
+   the lamp is that you can read what is under it — and dark ink on a lit
+   page is the only combination that survives a beam laid over the top. */
+html[data-theme="ink"] #oBook .f-page{fill:#E8DAB8}
+
+/* These words are the first thing anyone reads, so they are ink, not the
+   soft grey the rest of the desk is labelled in. Same in both themes:
+   the page under them is bright either way. */
+.booktext .t-title{fill:#241B10}
+.booktext .t-body,.booktext .t-chapter{fill:#372B19}
+.booktext .t-label{fill:#332710}
+.booktext .t-label[fill]{fill:#5E2B02}
+.booktext .rule{stroke:#9B8558}
 @media (prefers-reduced-motion:no-preference){
   .ray{animation:sway 11s ease-in-out infinite}
   .ray.b{animation-duration:14s;animation-delay:-5s}
